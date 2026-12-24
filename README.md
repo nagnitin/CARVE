@@ -1,98 +1,159 @@
-# Western | Carotid ultrasound research
+# CARVE | Carotid Ultrasound Segmentation
 
-Two separate interim experiments. CUBS measures a 2D far-wall strip. SegThy measures a manually delineated 3D carotid structure in ultrasound. No interim wall volumes, pooled scores or claim of Zhou replication.
+How closely do automated carotid contours follow an expert’s tracing, and where do small boundary errors change the measurement? CARVE compares a **residual U-Net** with three ways of refining its predictions. We measure overlap and boundary distance on the same held-out subjects for each method.
 
-**Status** — Synthetic CPU runs only. No raw release, trained clinical model or real performance estimate is included. See DATASET_NOTES.md before constructing a manifest, TECHNICAL_REPORT.md for assumptions and audit, TEST_LOG.txt for execution evidence. The original ZIP remains unchanged.
+**Project status.** All 20 Python tests passed on CPU with Python 3.12 and the pinned dependencies, including the NIfTI round-trip test. The separate dual-wall smoke test covered all 12 region and method combinations. It contains no trained checkpoints or held-out performance results on real scans. The central 3D question remains open. Measuring vessel-wall volume requires both the inner and outer artery boundaries on the same calibrated scan.
 
-## Windows setup
+## Why overlap alone can be misleading
 
-Open PowerShell in this extracted directory. Use Python 3.12. A GPU is optional. Select a compatible CUDA build of the pinned torch release if needed.
+We simulated a straight tube with a 3 mm inner radius and a 4 mm outer radius. Increasing the outer radius by **0.25 mm** over the first 10 of 40 slices gave **98.4% outer-region Dice** and a **7.3% overestimate of wall volume**. Moving both boundaries sideways together preserved the volume even though the contours no longer aligned.
 
-~~~powershell
+| Change to the synthetic tube | Inner Dice | Outer Dice | Wall volume error |
+| --- | ---: | ---: | ---: |
+| No change | 1.0000 | 1.0000 | 0 mm³ |
+| Outer radius +0.25 mm over 10 slices | 1.0000 | 0.9840 | +32.5 mm³ |
+| Outer radius +0.25 mm over all 40 slices | 1.0000 | 0.9388 | +130 mm³ |
+| Inner radius +0.25 mm over all 40 slices | 0.9093 | 1.0000 | −110 mm³ |
+| Both regions shifted sideways by 0.25 mm | 0.9433 | 0.9586 | 0 mm³ |
+
+These values come from counting voxels in known shapes. No model or patient data entered this calculation.
+
+<details>
+<summary>Reproduce the table after installation</summary>
+
+Run this Python code from the repository root. The reference wall occupies 445 mm³ on this grid.
+
+```python
+import numpy as np
+from src.cain import classes, evaluate
+
+row, col, z = np.indices((64, 64, 40))
+r2 = (row - 32)**2 + (col - 32)**2
+inner, outer = r2 <= 12**2, r2 <= 16**2
+reference = classes(inner, outer)
+for li, ma in [
+    (inner, outer),
+    (inner, r2 <= (16 + (z < 10))**2),
+    (inner, r2 <= 17**2),
+    (r2 <= 13**2, outer),
+    (np.roll(inner, 1, axis=1), np.roll(outer, 1, axis=1)),
+]:
+    result = evaluate(classes(li, ma), reference, (0.25, 0.25, 0.5))
+    print(result["lib"]["dice"], result["mab"]["dice"], result["vwv_error_mm3"])
+```
+
+</details>
+
+## Run the project
+
+**1. Install the dependencies.** Use Python 3.12. A CPU is enough for the synthetic tests.
+
+```bash
+git clone https://github.com/nagnitin/CARVE.git
+cd CARVE
 python -m venv .venv
-$py = ".\.venv\Scripts\python.exe"
-& $py -m pip install -r requirements.txt
-& $py -m unittest discover -s tests -v
-~~~
+```
 
-If the Windows python alias is inactive, replace the first command with the following on the original workstation.
+Activate the environment with `.venv\Scripts\activate.bat` in Windows Command Prompt, `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on Linux and macOS.
 
-~~~powershell
-& "$HOME\AppData\Local\Programs\Python\Python312\python.exe" -m venv .venv
-~~~
+```bash
+python -m pip install -r requirements.txt
+python -m unittest discover -s tests -v
+```
 
-On Linux use python3.12 -m venv .venv, activate with source .venv/bin/activate, then replace each PowerShell invocation prefix (& $py) below with python. The notebook assumes the extracted project is the working directory.
+**2. Try the four-class experiment.** This check creates temporary scans and contours, trains for one epoch and checks all 12 combinations of three regions and four methods.
 
-## Prepare releases
+```bash
+cd dual_wall
+python smoke.py
+cd ..
+```
 
-Place extracted, authorized data under data/cubs and data/segthy or point the inventory script at each ZIP. Keep outputs local. Copy templates once, then populate them using release records. This human mapping step is required because the actual annotation files were unavailable. Do not train on unverified templates.
+**3. Open the viewer.** Run the following from the repository root and open [localhost](http://127.0.0.1:8765). The console starts without a dataset. For far-wall measurements, keep calibrated training images and matching `.txt` contours under `data/` and prepare `data/cubs_split.csv`. With Node.js installed, run `node tests/reference.test.js` to check the viewer’s reference logic.
 
-~~~powershell
-& $py scripts/inventory.py data/cubs --out data/cubs_inventory.csv
-& $py scripts/inventory.py data/segthy --out data/segthy_inventory.csv
+```bash
+python app.py
+```
+
+The viewer displays the manual far-wall measurement alongside image-based estimates. Use it to inspect traces. Its flags have no clinical validation.
+
+## What we measure
+
+| Experiment | Expert reference | What the model predicts |
+| --- | --- | --- |
+| CUBS · 2D | Far-wall lumen–intima and media–adventitia contours, or a verified wall mask | The strip between the two interfaces |
+| [Dual-wall CUBS](dual_wall/README.md) · 2D | Four reviewed contours | Upper wall, lumen, lower wall and background |
+| SegThy · 3D | Verified common carotid labels in an ultrasound volume | One binary carotid region |
+
+We report each experiment separately. A 2D strip measures only part of the wall. A single 3D mask cannot distinguish the wall from the lumen.
+
+## How the comparison works
+
+Each method starts from the same checkpoint. The model never sees the expert mask during inference.
+
+| Method | First prediction | Refinement |
+| --- | --- | --- |
+| A | Residual U-Net | None |
+| B | Residual U-Net | Gaussian smoothing of class probabilities |
+| C | A | Selective boundary refinement (CGBPE) |
+| D | B | CGBPE with smoothing on both passes |
+
+[CGBPE](src/refinement.py) uses prediction entropy to find uncertain pixels or voxels near a boundary. It estimates local noise and contrast, filters the selected part of the image and runs the same network again. Only predictions inside the selected region can change. Compare **C with A** and **D with B** to isolate the effect of the second pass.
+
+## Train and evaluate
+
+**1. Prepare the scans.** Follow the [dataset notes](DATASET_NOTES.md) to verify subject IDs, annotation sources, coordinates, label values and spatial calibration. Keep scans, reviews, contours and generated files local. The [CSV templates](data/templates/) contain headers only.
+
+```powershell
+python scripts/inventory.py data/cubs --out data/cubs_inventory.csv
+python scripts/inventory.py data/segthy --out data/segthy_inventory.csv
 Copy-Item data/templates/cubs_manifest_template.csv data/cubs_manifest.csv
 Copy-Item data/templates/segthy_manifest_template.csv data/segthy_manifest.csv
-~~~
+```
 
-After completing the manifests, run each study separately. The commands below use the shared seed 42. Use an empty new run directory for a new experiment. Retain the same split CSV in place. The comparison checks manifest and source bytes. The manifests contain absolute local paths after splitting.
+Run only the commands for the dataset you have. Fill in one row per scan before creating the split. Use the same subject ID for both sides and all visits.
 
-### CUBS
+**2. Check the split and overlays.** The PowerShell example uses CUBS. Set `$task = "segthy"` for the 3D experiment.
 
-~~~powershell
-& $py scripts/make_splits.py --manifest data/cubs_manifest.csv --out data/cubs_split.csv --seed 42
-& $py scripts/inspect_dataset.py --task cubs --manifest data/cubs_split.csv --out runs/cubs_checks
-~~~
+```powershell
+$task = "cubs"
+$split = "data/${task}_split.csv"
+python scripts/make_splits.py --manifest "data/${task}_manifest.csv" --out $split --seed 42
+python scripts/inspect_dataset.py --task $task --manifest $split --out "runs/${task}_checks"
+```
 
-Check checks.csv, calibration and overlays. Confirm every failure is resolved. Freeze eligibility before examining model errors. Then train.
+Review `checks.csv` and the overlays. For SegThy, also inspect the complete volume and label alignment in a multiplanar viewer. Resolve failures and freeze the subject split before training.
 
-~~~powershell
-& $py train.py --task cubs --manifest data/cubs_split.csv --out runs/cubs --config configs/experiment.yaml
-~~~
+**3. Train the baseline.** The checkpoint with the highest mean validation Dice across subjects becomes `best.pt`. Append `--resume` to continue from `last.pt` with identical settings. Use a fresh directory for each new experiment.
 
-### SegThy
+```powershell
+python train.py --task $task --manifest $split --out "runs/$task" --config configs/experiment.yaml
+```
 
-~~~powershell
-& $py scripts/make_splits.py --manifest data/segthy_manifest.csv --out data/segthy_split.csv --seed 42
-& $py scripts/inspect_dataset.py --task segthy --manifest data/segthy_split.csv --out runs/segthy_checks
-~~~
+**4. Evaluate once on the held-out subjects.** Finalize settings on development data first.
 
-Check the original multiplanar volumes in a geometry-aware viewer alongside checks.csv and the overlays. Confirm expert provenance, label IDs, side, affine and subject grouping before training.
+```powershell
+python compare.py --task $task --manifest $split --checkpoint "runs/$task/best.pt" --out "runs/${task}_comparison"
+```
 
-~~~powershell
-& $py train.py --task segthy --manifest data/segthy_split.csv --out runs/segthy --config configs/experiment.yaml
-~~~
+For dual-wall training, follow the [review protocol](dual_wall/README.md) from the cloned `dual_wall` directory. Proposals use existing annotations and are for training review only. Validation and test traces require independent readers. Keep a separate checksum record of approved contour files. The current dual-wall checkpoint check omits their contents.
 
-For an interrupted job, rerun its training command with --resume appended and identical settings. Every epoch produces a JSON log and last.pt. best.pt is selected on mean validation subject Dice. Optional flags include --device cpu, --lr, --epochs, --patience, --seed and --batch-size. Use a separate config and output for a new trial.
+## Read the results
 
-## Locked evaluation
+| Output | What to look for |
+| --- | --- |
+| `per_case_metrics.csv` | Dice, IoU, surface Dice, mean symmetric surface distance, 95th-percentile Hausdorff distance and runtime for each scan and method |
+| `subjects.csv` | Average across scans for each subject |
+| `summary.csv` | Subject means, defined and paired counts, differences from A and bootstrap intervals when available |
+| `panels/` | Initial prediction, uncertainty, selected region and final prediction for C and D |
+| `run.json` | Checkpoint and input hashes, epoch, device and configuration |
 
-After selecting all methods and settings on development data, run once per study. Keep CUBS and SegThy outputs separate.
+Check the distance unit before comparing results. Uncalibrated images use pixels. Calibrated scans use millimetres. A SegThy panel shows one slice, while the metrics cover the full volume.
 
-~~~powershell
-& $py compare.py --task cubs --manifest data/cubs_split.csv --checkpoint runs/cubs/best.pt --out runs/cubs_comparison
-& $py compare.py --task segthy --manifest data/segthy_split.csv --checkpoint runs/segthy/best.pt --out runs/segthy_comparison
-~~~
+## From contours to vessel-wall volume
 
-A = residual U-Net. B = A plus Gaussian probability smoothing. C = A plus selective CGBPE. D = CGBPE using B on both passes. Read per_case_metrics.csv, subjects.csv, summary.csv and run.json. In panels, C starts with A and D starts with B. For 3D the displayed slice index is recorded. A single rendered slice is for review only. The full volume determines the metrics.
+[Zhou et al. (IEEE Transactions on Medical Imaging, 2020)](https://doi.org/10.1109/TMI.2020.2975231) combined a 3D Voxel-FCN with continuous max-flow refinement. CARVE uses a different model and refinement method.
 
-## Optional interface
+The [volume evaluator](src/cain.py) accepts nested 3D regions on a verified common grid. It subtracts the expert wall voxel count from the predicted count and multiplies by voxel volume to report signed error in mm³. To answer the original research question, we still need matched expert and predicted inner and outer contours, then an analysis of how errors vary along the artery and around the bifurcation.
 
-~~~powershell
-& $py app.py
-~~~
-
-Open http://127.0.0.1:8765 locally. The console runs these same commands with default paths, shows logs and opens saved CSVs and images. It replaces the original upload/proxy demo. Keep the machine private. Closing the browser does not cancel a job. No patient upload, automatic label guesses or Ar-PlaqSegm1 path is included.
-
-## Directory guide
-
-- app.py, ui/ — loopback runner and output viewer
-- train.py, compare.py — experiment entry points
-- configs/experiment.yaml — defaults and patch sizes
-- data/templates/ — CSV schemas
-- scripts/ — inventory, make_splits, inspect_dataset
-- src/ — io, datasets, preprocess, models, training, engine, refinement, metrics, display, cain
-- tests/ — synthetic unit, integration and restart checks
-- notebooks/ — staged Colab example
-- SOURCE_INVENTORY.tsv, TEST_LOG.txt, DATASET_NOTES.md, TECHNICAL_REPORT.md — audit evidence
-- requirements.txt, LICENSE, .gitignore — environment, original license and exclusions
-
+[Technical report](TECHNICAL_REPORT.md) · [Experiment settings](configs/experiment.yaml) · [Tests](tests/) · [MIT license](LICENSE)
