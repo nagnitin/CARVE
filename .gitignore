@@ -4,6 +4,7 @@ __pycache__/
 *.zip
 *.pt
 !models/farwall.pt
+!models/interfaces.pt
 *.pth
 runs/
 data/cubs/

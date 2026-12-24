@@ -1,0 +1,226 @@
+{
+  "best": {
+    "edge_weight": 0.5,
+    "jitter": 0,
+    "scale": 1.04,
+    "dice": 0.8545649446939496
+  },
+  "trials": [
+    {
+      "edge_weight": 0.0,
+      "jitter": 0,
+      "scale": 0.96,
+      "dice": 0.8500082849993554
+    },
+    {
+      "edge_weight": 0.0,
+      "jitter": 0,
+      "scale": 1.0,
+      "dice": 0.8524910991623409
+    },
+    {
+      "edge_weight": 0.0,
+      "jitter": 0,
+      "scale": 1.04,
+      "dice": 0.8529318486978278
+    },
+    {
+      "edge_weight": 0.0,
+      "jitter": 0,
+      "scale": 1.08,
+      "dice": 0.8517858297072972
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 0,
+      "scale": 0.96,
+      "dice": 0.8511321154562054
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 0,
+      "scale": 1.0,
+      "dice": 0.8537629296835546
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 0,
+      "scale": 1.04,
+      "dice": 0.8540580101908373
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 0,
+      "scale": 1.08,
+      "dice": 0.8528147255708601
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 0,
+      "scale": 0.96,
+      "dice": 0.8513867766392312
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 0,
+      "scale": 1.0,
+      "dice": 0.8541622826673865
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 0,
+      "scale": 1.04,
+      "dice": 0.8545649446939496
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 0,
+      "scale": 1.08,
+      "dice": 0.8531311341138907
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 0,
+      "scale": 0.96,
+      "dice": 0.8510141427020786
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 0,
+      "scale": 1.0,
+      "dice": 0.8537622179603439
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 0,
+      "scale": 1.04,
+      "dice": 0.8541814556941504
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 0,
+      "scale": 1.08,
+      "dice": 0.8529386876084151
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 0,
+      "scale": 0.96,
+      "dice": 0.8501560675339015
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 0,
+      "scale": 1.0,
+      "dice": 0.8527288759207129
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 0,
+      "scale": 1.04,
+      "dice": 0.8531867052029254
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 0,
+      "scale": 1.08,
+      "dice": 0.8522579249980541
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 2,
+      "scale": 0.96,
+      "dice": 0.8512772368628985
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 2,
+      "scale": 1.0,
+      "dice": 0.8535850514760699
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 2,
+      "scale": 1.04,
+      "dice": 0.8539560326370149
+    },
+    {
+      "edge_weight": 0.25,
+      "jitter": 2,
+      "scale": 1.08,
+      "dice": 0.8527198004859887
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 2,
+      "scale": 0.96,
+      "dice": 0.8517360002959824
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 2,
+      "scale": 1.0,
+      "dice": 0.854185171025848
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 2,
+      "scale": 1.04,
+      "dice": 0.8544969766415008
+    },
+    {
+      "edge_weight": 0.5,
+      "jitter": 2,
+      "scale": 1.08,
+      "dice": 0.853123712322383
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 2,
+      "scale": 0.96,
+      "dice": 0.8518225172260869
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 2,
+      "scale": 1.0,
+      "dice": 0.8539614509290681
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 2,
+      "scale": 1.04,
+      "dice": 0.8545222648394655
+    },
+    {
+      "edge_weight": 0.75,
+      "jitter": 2,
+      "scale": 1.08,
+      "dice": 0.8531810131517931
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 2,
+      "scale": 0.96,
+      "dice": 0.8512158303201602
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 2,
+      "scale": 1.0,
+      "dice": 0.8534905155082094
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 2,
+      "scale": 1.04,
+      "dice": 0.8539842682999894
+    },
+    {
+      "edge_weight": 1.0,
+      "jitter": 2,
+      "scale": 1.08,
+      "dice": 0.8527626587254757
+    }
+  ]
+}

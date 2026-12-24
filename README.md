@@ -2,7 +2,9 @@
 
 How closely do automated carotid contours follow an expert’s tracing, and where do small boundary errors change the measurement? CARVE measures agreement on 2D ultrasound and studies how inner and outer contour errors affect 3D wall volume.
 
-**Full CUBS results.** Mean Dice improved from **0.3338 to 0.8390** on the same 432 held-out scans from 218 subjects. The pilot predicted more than five times the annotated area. The optimized model reduced this to 1.20 times and increased precision from 20.6% to 78.5%. Recall fell from 97.1% to 91.7%. See the [full comparison](results/full.md), [trained checkpoint](models/farwall.pt) and [reproduction commands](results/full.md#reproduce).
+**Calibrated refinement.** On 432 held-out CUBS scans from 218 participants, the two-stage model improved mean Dice from **0.8390 to 0.8546**. Precision rose from 78.54% to 83.52%, while recall fell from 91.66% to 88.84%. See the [paired comparison](results/interfaces.md), [refinement weights](models/interfaces.pt) and [training commands](results/interfaces.md#reproduce).
+
+**First full-cohort model.** The image-only model improved mean Dice from 0.3338 to 0.8390. It remains available for images without verified calibration. See the [full comparison](results/full.md), [trained checkpoint](models/farwall.pt) and [reproduction commands](results/full.md#reproduce).
 
 **First real-data pilot.** We trained on 64 left-side CUBS scans, selected a checkpoint on 12 validation subjects and evaluated it on 24 held-out subjects. With zero-based coordinates, mean Dice was **0.3531** for the baseline and **0.3533** after selective refinement. The paired interval included zero. The [study results](results/README.md) include the alternate coordinate convention and a separate comparison of five published methods with expert tracings.
 
@@ -79,6 +81,12 @@ cd ..
 python scripts/predict_farwall.py scan.tiff --checkpoint models/farwall.pt --out runs/prediction.png
 ```
 
+For a calibrated scan, use the two-stage model below. Replace the example `0.083333` with that scan’s verified isotropic spacing in **mm per pixel**. The command loads both checkpoints from `models/`. It needs no reference mask.
+
+```bash
+python scripts/predict_interfaces.py scan.tiff --spacing 0.083333 --out runs/refined.png
+```
+
 **4. Open the viewer.** The research console runs the separate baseline experiments. Use the command above for the optimized model. Run the following from the repository root and open [localhost](http://127.0.0.1:8765). The console starts without a dataset. For far-wall measurements, keep calibrated training images and matching `.txt` contours under `data/` and prepare `data/cubs_split.csv`. With Node.js installed, run `node tests/reference.test.js` to check the viewer’s reference logic.
 
 ```bash
@@ -113,7 +121,7 @@ Each method starts from the same checkpoint. The model never sees the expert mas
 
 ## Train and evaluate
 
-The [full CUBS study](results/full.md#reproduce) gives the commands for the new model and the matched comparison. The instructions below reproduce the original residual U-Net experiments.
+See [calibrated refinement](results/interfaces.md#reproduce) and the [first full CUBS study](results/full.md#reproduce) for the trained models and matched comparisons. The instructions below reproduce the original residual U-Net experiments.
 
 **1. Prepare the scans.** Follow the [dataset notes](DATASET_NOTES.md) to verify subject IDs, annotation sources, coordinates, label values and spatial calibration. Keep scans, reviews, contours and generated files local. The [CSV templates](data/templates/) contain headers only.
 
