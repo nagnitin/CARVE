@@ -2,7 +2,9 @@
 
 How closely do automated carotid contours follow an expert’s tracing, and where do small boundary errors change the measurement? CARVE compares a **residual U-Net** with three ways of refining its predictions. We measure overlap and boundary distance on the same held-out subjects for each method.
 
-**Project status.** All 20 Python tests passed on CPU with Python 3.12 and the pinned dependencies, including the NIfTI round-trip test. The separate dual-wall smoke test covered all 12 region and method combinations. It contains no trained checkpoints or held-out performance results on real scans. The central 3D question remains open. Measuring vessel-wall volume requires both the inner and outer artery boundaries on the same calibrated scan.
+**First real-data pilot.** We trained on 64 left-side CUBS scans, selected a checkpoint on 12 validation subjects and evaluated it on 24 held-out subjects. With zero-based coordinates, mean Dice was **0.3531** for the baseline and **0.3533** after selective refinement. The paired interval included zero. The [study results](results/README.md) include the alternate coordinate convention and a separate comparison of five published methods with expert tracings.
+
+**3D wall volume.** CARVE can now train on paired inner and outer masks or [evaluate existing 3D predictions](WALL_VOLUME.md). The analysis reports errors along the artery, in the common carotid and at the bifurcation. We verified this workflow on simulated volumes. Real 3D validation remains open.
 
 ## Why overlap alone can be misleading
 
@@ -84,6 +86,7 @@ The viewer displays the manual far-wall measurement alongside image-based estima
 | CUBS · 2D | Far-wall lumen–intima and media–adventitia contours, or a verified wall mask | The strip between the two interfaces |
 | [Dual-wall CUBS](dual_wall/README.md) · 2D | Four reviewed contours | Upper wall, lumen, lower wall and background |
 | SegThy · 3D | Verified common carotid labels in an ultrasound volume | One binary carotid region |
+| [Wall volume · 3D](WALL_VOLUME.md) | Calibrated lumen and outer vessel interiors | Background, wall and lumen on the same grid |
 
 We report each experiment separately. A 2D strip measures only part of the wall. A single 3D mask cannot distinguish the wall from the lumen.
 
@@ -136,7 +139,7 @@ python train.py --task $task --manifest $split --out "runs/$task" --config confi
 python compare.py --task $task --manifest $split --checkpoint "runs/$task/best.pt" --out "runs/${task}_comparison"
 ```
 
-For dual-wall training, follow the [review protocol](dual_wall/README.md) from the cloned `dual_wall` directory. Proposals use existing annotations and are for training review only. Validation and test traces require independent readers. Keep a separate checksum record of approved contour files. The current dual-wall checkpoint check omits their contents.
+For dual-wall training, follow the [review protocol](dual_wall/README.md) from the cloned `dual_wall` directory. Proposals use existing annotations and are for training review only. Validation and test traces require independent readers. The checkpoint signature includes approved contour contents. Restart older dual-wall runs with a fresh output directory.
 
 ## Read the results
 
@@ -154,6 +157,6 @@ Check the distance unit before comparing results. Uncalibrated images use pixels
 
 [Zhou et al. (IEEE Transactions on Medical Imaging, 2020)](https://doi.org/10.1109/TMI.2020.2975231) combined a 3D Voxel-FCN with continuous max-flow refinement. CARVE uses a different model and refinement method.
 
-The [volume evaluator](src/cain.py) accepts nested 3D regions on a verified common grid. It subtracts the expert wall voxel count from the predicted count and multiplies by voxel volume to report signed error in mm³. To answer the original research question, we still need matched expert and predicted inner and outer contours, then an analysis of how errors vary along the artery and around the bifurcation.
+The [regional evaluator](src/wall3d.py) subtracts the expert wall voxel count from the predicted count and multiplies by voxel volume. It also records the volume of disagreement, which catches errors that cancel in a signed sum. The [3D guide](WALL_VOLUME.md) explains the input masks, anatomical split and per-slice output.
 
 [Technical report](TECHNICAL_REPORT.md) · [Experiment settings](configs/experiment.yaml) · [Tests](tests/) · [MIT license](LICENSE)

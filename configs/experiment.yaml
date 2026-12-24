@@ -10,3 +10,6 @@ cubs:
 segthy:
   base: 8
   patch: [64, 64, 48]
+wall3d:
+  base: 8
+  patch: [64, 64, 48]

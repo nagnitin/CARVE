@@ -1,0 +1,11 @@
+method,reason,scans
+CNR_IT,insufficient overlap,6
+CNR_IT,missing file,11
+CNR_IT,crossed or touching boundaries,5
+INESCTEC_PT,crossed or touching boundaries,344
+INESCTEC_PT,missing file,102
+POLITO_IT,crossed or touching boundaries,9
+TUM_DE,crossed or touching boundaries,7
+TUM_DE,missing file,1
+UCY_CY,missing file,1388
+UCY_CY,crossed or touching boundaries,2

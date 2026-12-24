@@ -26,7 +26,7 @@ def manifest(path, split=True):
             raise ValueError('Require verified manual ultrasound labels')
         if not re.fullmatch('[a-zA-Z0-9_-]+',r['case_id']):
             raise ValueError('Use simple pseudonymous case IDs')
-        for k in ('image','label','li_contour','ma_contour','wall_mask'):
+        for k in ('image','label','li_contour','ma_contour','wall_mask','lib','mab'):
             if r.get(k):
                 r[k]=str((path.parent/r[k]).resolve(strict=True))
         case=r['case_id'].casefold()
@@ -73,6 +73,9 @@ def load(r,task):
                 sp=sp*2
             if len(sp)!=2 or not np.isfinite(sp).all() or min(sp)<=0:
                 raise ValueError('Invalid row/column calibration')
+    elif task=='wall3d':
+        from .wall3d import load_pair
+        x,y,sp=load_pair(r)
     elif task=='segthy':
         if r.get('target')!='common_carotid' or 'mri' in Path(r['image']).stem.lower():
             raise ValueError('Verify US common carotid labels')

@@ -32,7 +32,7 @@ def prepare(original,reviews,dest):
 if __name__=='__main__':
     p=argparse.ArgumentParser()
     p.add_argument('--manifest',type=Path,default=Path('../data/cubs_split.csv'))
-    p.add_argument('--reviews',type=Path,default=Path('reviews.csv'))
+    p.add_argument('--reviews',type=Path,default=Path('reviews.local.csv') if Path('reviews.local.csv').exists() else Path('reviews.csv'))
     p.add_argument('--out',type=Path,default=Path('dual.csv'))
     a=p.parse_args()
     prepare(a.manifest,a.reviews,a.out)

@@ -39,7 +39,7 @@ def setup(a):
     signature=hashlib.sha256(a.manifest.read_bytes())
     for r in rows:
         signature.update(r["_image_hash"].encode())
-        for key in ("label","li_contour","ma_contour","wall_mask"):
+        for key in ("contours","label","li_contour","ma_contour","wall_mask"):
             if r.get(key):
                 with open(r[key],"rb") as handle:
                     signature.update(hashlib.file_digest(handle,"sha256").digest())

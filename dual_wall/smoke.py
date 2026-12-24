@@ -2,7 +2,7 @@ import tempfile,csv
 from pathlib import Path
 from argparse import Namespace
 import torch,numpy as np
-from src.engine import train,compare,write_csv
+from src.engine import train,compare,write_csv,setup
 from prepare import prepare
 from src.dual import target
 from src.datasets import manifest
@@ -36,6 +36,21 @@ with tempfile.TemporaryDirectory() as folder:
     train(args)
     args.checkpoint=args.out/'best.pt'
     args.out=d/'results'
+    # A reviewed trace may be revised in place without changing the manifest.
+    before = setup(args)[1]
+    original = path.read_bytes()
+    try:
+        path.write_bytes(original.replace(b'5,7,10,28,32', b'5,8,10,28,32'))
+        assert setup(args)[1] != before, 'Changed contour was not detected'
+        try:
+            compare(args)
+        except ValueError as exc:
+            assert 'changed split' in str(exc)
+        else:
+            raise AssertionError('Comparison accepted a revised contour')
+    finally:
+        path.write_bytes(original)
+    assert setup(args)[1] == before
     compare(args)
     with (args.out/'per_case_metrics.csv').open() as f:
         assert {(r['region'],r['method']) for r in csv.DictReader(f)}=={(k,m) for k in ['upper','lumen','lower'] for m in 'ABCD'}

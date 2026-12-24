@@ -7,7 +7,7 @@ from src.display import save_panels
 from src.io import volume
 
 p=argparse.ArgumentParser()
-p.add_argument('--task',choices=['segthy','cubs'],required=True)
+p.add_argument('--task',choices=['segthy','cubs','wall3d'],required=True)
 p.add_argument('--manifest',required=True)
 p.add_argument('--out',required=True,type=Path)
 a=p.parse_args()
@@ -25,7 +25,10 @@ with (a.out/'checks.csv').open('w',newline='') as f:
             rgb[mask]=.45*rgb[mask]+[0,.55,.35]
             affine=ids=''
             if x.ndim==3:
-                label,affine,_=volume(r['label'])
+                label,affine,_=volume(r['lib'] if a.task=='wall3d' else r['label'])
+                if a.task=='wall3d':
+                    label=y
+                    rgb[y==2]=.45*rgb[y==2]+[.12,.25,.55]
                 ids=np.unique(label)
             z=save_panels(a.out/(key+'.png'),{'Scan':x,'Expert':mask,'Overlay':rgb,'Valid domain':y>=0},mask)
             writer.writerow([key,x.shape,sp,mask.sum(),(y<0).sum(),z,affine,ids,''])

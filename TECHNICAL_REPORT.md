@@ -1,6 +1,14 @@
-# Technical audit | Carotid-main
+# CARVE technical report
 
-## Decision
+## Current evidence
+
+The [CUBS pilot and reference analysis](results/README.md) describe real 2D experiments. [Wall-volume analysis](WALL_VOLUME.md) covers the three-class trainer, independent prediction input and CCA and bifurcation measurements. The original CAIN cohort and paired expert 3D masks remain unavailable. Use the current instructions in these guides for reproduction.
+
+## Historical audit of the original Carotid-main archive
+
+The sections below record the initial state before the real-data experiments, dual-wall signature fix and 3D implementation. The original test log and inventory describe that archive.
+
+### Original decision
 
 The corrected project is suitable for engineering tests and expert review of a new data mapping. It has no evidence of clinical accuracy or superiority. Do not interpret the synthetic log as an estimate of carotid performance. Neither downloaded release nor CAIN was in the supplied archive. This limits the audit to software, documented metadata and synthetic behavior.
 

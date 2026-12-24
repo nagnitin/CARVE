@@ -10,7 +10,7 @@ def read_array(path):
     if p.suffix in ('.csv', '.txt'):
         return np.loadtxt(p, delimiter=',' if p.suffix == '.csv' else None)
     with Image.open(p) as im:
-        if im.n_frames != 1 or im.mode not in ('1','L','I','I;16','F','RGB'):
+        if getattr(im, 'n_frames', 1) != 1 or im.mode not in ('1','L','I','I;16','F','RGB'):
             raise ValueError('Expected single grayscale or RGB raster')
         return np.array(im)
 

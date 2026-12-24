@@ -1,8 +1,8 @@
 # Dual-wall CUBS experiment
 
-Extract the dual_wall folder next to app.py under D:\ML\env\Carotid-Western. Leave the original data and benchmark unchanged. This is a separate command-line experiment using the original environment plus Tkinter for editing. Run from PowerShell in that environment.
+Use the environment from the [main setup](../README.md) with Tkinter available for editing. Run these commands from the repository root in PowerShell. Keep the source images and original benchmark unchanged.
 
-    Set-Location D:\ML\env\Carotid-Western\dual_wall
+    Set-Location dual_wall
     python smoke.py
     python propose.py --limit 10
     python edit.py clin_0001_L --proposal
@@ -15,9 +15,11 @@ The heuristic searches above the annotated lower boundary for a bright-to-dark t
 
 Have a qualified reader define the target interfaces and visibility rules before annotation. For independent tracing omit --proposal, for example python edit.py clin_0001_L. Trace each named line on the native grid, left to right. The editor interpolates between points within their shared horizontal span. Use a single continuous visible segment only, do not bridge invisible boundaries. Exclude and record unsuitable cases separately. A draft is not an approval. The native editor requires a desktop display large enough for the scan.
 
-Keep independent validation and test readers blinded to proposals, model outputs and prior masks. Use original subject partitions. For proposal-assisted training review all four traces, including the existing far-wall label. Save the draft, obtain actual expert approval, retain the review record, and copy approved files into an approved folder. Only then add one row per case to reviews.csv. Columns are case_id,contours,expert,source,status. Use the original case ID, relative path such as approved/clin_0001_L.csv, reviewer code, corrected or independent, and expert_approved. Source corrected is training only. These metadata checks cannot authenticate human approval. Files use x,upper_outer,upper_inner,lower_inner,lower_outer in zero-based pixel coordinates with y increasing down. Unknown columns are ignored. Draft paths are never imported automatically.
+Keep independent validation and test readers blinded to proposals, model outputs and prior masks. Use original subject partitions. For proposal-assisted training review all four traces, including the existing far-wall label. Save the draft, obtain actual expert approval, retain the review record, and copy approved files into an approved folder. Only then add one row per case to reviews.local.csv. Columns are case_id,contours,expert,source,status. Use the original case ID, relative path such as approved/clin_0001_L.csv, reviewer code, corrected or independent, and expert_approved. Source corrected is training only. These metadata checks cannot authenticate human approval. Files use x,upper_outer,upper_inner,lower_inner,lower_outer in zero-based pixel coordinates with y increasing down. Unknown columns are ignored. Draft paths are never imported automatically.
 
 ## After review
+
+Keep review records in an ignored local copy named `reviews.local.csv` using the headers in `reviews.csv`. The console and CLI prefer this copy. The old file remains a fallback for existing workspaces. The training signature now includes approved contour contents. Start a fresh run for any checkpoint made before this change.
 
     python prepare.py
     python train.py --task cubs --manifest dual.csv --out runs/dual

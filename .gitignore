@@ -12,3 +12,12 @@ data/*.csv
 !data/templates/*.csv
 .DS_Store
 Thumbs.db
+data/wall3d/
+dual_wall/drafts/
+dual_wall/approved/
+dual_wall/proposals/
+dual_wall/dual*.csv
+dual_wall/reviews.local.csv
+*.nii
+*.nii.gz
+*.npz

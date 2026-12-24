@@ -22,7 +22,7 @@ def command(task,step):
                  'resume':['train.py',*args,'--out',run,'--resume'],
                  'compare':['compare.py',*args,'--checkpoint',run+'/best.pt','--out',run+'_comparison']}
         return [sys.executable,'-u',*choices[step]]
-    if task not in ('cubs','segthy'):
+    if task not in ('cubs','segthy','wall3d'):
         raise ValueError(task)
     raw=f'data/{task}_manifest.csv'
     split=f'data/{task}_split.csv'
@@ -42,8 +42,11 @@ def blocked(task, step):
     if step in ("preview","all","prepare"):
         if not (ROOT/"data/cubs_split.csv").exists():
             return "Create the CUBS split first."
-        if step=="prepare" and len((ROOT/"dual_wall/reviews.csv").read_text().strip().splitlines()) < 2:
-            return "Add expert reviews to dual_wall/reviews.csv first."
+        reviews=ROOT/"dual_wall/reviews.local.csv"
+        if not reviews.exists():
+            reviews=ROOT/"dual_wall/reviews.csv"
+        if step=="prepare" and len(reviews.read_text().strip().splitlines()) < 2:
+            return "Add expert reviews to dual_wall/reviews.local.csv first."
     elif step=="split":
         if split.exists():
             return "Existing split preserved."
@@ -99,7 +102,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(json.dumps(result).encode())
         if url.path=='/status':
             task=parse_qs(url.query).get("task",["dual"])[0]
-            if task not in ("dual","cubs","segthy"):
+            if task not in ("dual","cubs","segthy","wall3d"):
                 return self.send_error(400)
             steps=("preview","all","prepare") if task=="dual" else ("split","inspect")
             reasons={step:blocked(task,step) for step in (*steps,"train","resume","compare")}

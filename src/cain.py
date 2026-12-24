@@ -1,4 +1,4 @@
-"""CAIN-only utilities. Input arrays must already share a verified physical grid."""
+"""Nested wall masks. Input arrays must already share a verified physical grid."""
 import numpy as np
 from .metrics import binary_metrics
 
@@ -12,7 +12,7 @@ def classes(lib,mab):
 
 
 def evaluate(pred,gt,spacing_mm):
-    if spacing_mm is None or pred.ndim!=3 or not all(np.isin(x,[0,1,2]).all() for x in (pred,gt)):
+    if spacing_mm is None or pred.ndim!=3 or pred.shape!=gt.shape or not all(np.isin(x,[0,1,2]).all() for x in (pred,gt)):
         raise ValueError('Require calibrated CAIN classes')
     return dict(lib=binary_metrics(pred==2,gt==2,spacing_mm),
                 mab=binary_metrics(pred>0,gt>0,spacing_mm),

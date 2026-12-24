@@ -30,8 +30,8 @@
 <p>Research preview only. These estimates are never saved as training labels.</p>
 <details id="research"><summary>Advanced | Datasets, training and evaluation</summary>
 <p>Split assigns subjects once. Train fits a model. Resume continues from last.pt. Compare evaluates best.pt. None are needed for the viewer.</p>
-<select id="task" aria-label="Study"><option value="dual">CUBS | Reviewed dual walls</option><option value="cubs">CUBS | Expert lower wall only</option><option value="segthy">SegThy | 3D ultrasound volumes</option></select>
-<p id="dualHelp">Training proposals use a manual lower wall and an estimated upper wall. Prepare requires expert records in dual_wall/reviews.csv.</p>
+<select id="task" aria-label="Study"><option value="dual">CUBS | Reviewed dual walls</option><option value="cubs">CUBS | Expert lower wall only</option><option value="segthy">SegThy | 3D ultrasound volumes</option><option value="wall3d">3D wall volume | Paired LIB and MAB</option></select>
+<p id="dualHelp">Training proposals use a manual lower wall and an estimated upper wall. Prepare requires expert records in dual_wall/reviews.local.csv.</p>
 <p id="requirements"></p><section id="controls"></section>
 <h2>Run log</h2><pre id="log">Connecting.</pre>
 <h2>Review outputs</h2><select id="files" aria-label="Output file"></select>

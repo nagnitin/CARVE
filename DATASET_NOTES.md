@@ -1,6 +1,6 @@
 # Expert-reference contract
 
-The source archive contained no raw release. The original path patterns are hypotheses. A dataset website is insufficient to verify file coordinates or the numeric label map.
+For the public CUBS v1 archive, see the [reproducible comparison and coordinate checks](results/README.md). For paired 3D boundaries, see the [volume study](WALL_VOLUME.md). The notes below describe the two binary experiments. Verify file coordinates and numeric label maps against the release before using a new dataset.
 
 ## Shared CSV rules
 

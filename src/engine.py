@@ -21,7 +21,7 @@ from .display import save_panels
 def arguments(training):
     p=argparse.ArgumentParser()
     p.add_argument('--manifest',required=True,type=Path)
-    p.add_argument('--task',choices=['cubs','segthy'],required=True)
+    p.add_argument('--task',choices=['cubs','segthy','wall3d'],required=True)
     p.add_argument('--out',required=True,type=Path)
     p.add_argument('--device',choices=['cpu','cuda'],default='cuda' if torch.cuda.is_available() else 'cpu')
     if training:
@@ -39,7 +39,7 @@ def setup(a):
     signature=hashlib.sha256(a.manifest.read_bytes())
     for r in rows:
         signature.update(r["_image_hash"].encode())
-        for key in ("label","li_contour","ma_contour","wall_mask"):
+        for key in ("label","li_contour","ma_contour","wall_mask","lib","mab"):
             if r.get(key):
                 with open(r[key],"rb") as handle:
                     signature.update(hashlib.file_digest(handle,"sha256").digest())
@@ -92,10 +92,11 @@ def train(a):
     if not a.resume and any(a.out.iterdir()):
         raise ValueError('Choose a fresh run directory or resume')
     torch.manual_seed(cfg['seed'])
-    model=UNet(dim,cfg['base']).to(a.device)
+    model=UNet(dim,cfg['base'],out_ch=3 if a.task=='wall3d' else 2).to(a.device)
     opt=torch.optim.AdamW(model.parameters(),lr=cfg['lr'],weight_decay=1e-4)
     scheduler=torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode='max',patience=4)
-    loss_fn=DiceCELoss()
+    from .wall3d import nested_loss
+    loss_fn=nested_loss if a.task=='wall3d' else DiceCELoss()
     tr=Cases(rows,a.task,'train')
     va=Cases(rows,a.task,'val')
     best,stale,start=-1.,0,0
@@ -139,7 +140,10 @@ def train(a):
         for r in va.rows:
             x,y,sp=load(r,a.task)
             pred=predict(model,x,cfg['patch'],a.device).argmax(0)
-            d=binary_metrics(pred,y==1,sp,valid=y>=0)['dice']
+            if a.task=='wall3d':
+                d=np.mean([binary_metrics(pred>=k,y>=k,sp)['dice'] for k in (1,2)])
+            else:
+                d=binary_metrics(pred,y==1,sp,valid=y>=0)['dice']
             scores.setdefault(r['subject_id'].casefold(),[]).append(d)
         score=float(np.mean([np.mean(v) for v in scores.values()]))
         scheduler.step(score)
@@ -164,8 +168,9 @@ def write_csv(path,rows):
         writer.writerows(rows)
 
 
-def summarize(rows,out,seed):
-    measures=['dice','iou','assd','hd95','surface_dice','seconds','selected_fraction']
+def summarize(rows,out,seed,measures=None):
+    if measures is None:
+        measures=['dice','iou','assd','hd95','surface_dice','seconds','selected_fraction']
     groups={}
     for r in rows:
         groups.setdefault((r['unit'],r['subject_id'],r['method']),[]).append(r)
@@ -206,10 +211,12 @@ def compare(a):
     if any(a.out.iterdir()):
         raise ValueError('Use a fresh comparison directory')
     cfg=ck['cfg']
-    model=UNet(len(cfg['patch']),cfg['base']).to(a.device)
+    wall=a.task=='wall3d'
+    model=UNet(len(cfg['patch']),cfg['base'],out_ch=3 if wall else 2).to(a.device)
     model.load_state_dict(ck['model'])
     model.eval()
     results=[]
+    profiles=[]
     for r in Cases(rows,a.task,'test').rows:
         x,y,sp=load(r,a.task)
         grid=sp or (1.,)*x.ndim
@@ -229,6 +236,19 @@ def compare(a):
                 p,stats,panels=apply(x,p,grid,first)
             mask=p.argmax(0)
             seconds=time.perf_counter()-start
+            if wall:
+                from .wall3d import measure
+                region_rows, slices=measure(r,mask,y,sp,m,cfg['tolerance'])
+                profiles.extend(slices)
+                results.extend(dict(**item,seconds=seconds,**stats) for item in region_rows)
+                palette=np.array([[0,0,0],[1,.62,.1],[.1,.6,1]])
+                errors=(mask==1)^(y==1)
+                index=save_panels(a.out/'panels'/f"{r['case_id']}_{m}.png",
+                            {'Scan':x,'Expert':palette[y],'Prediction':palette[mask],
+                             'Wall disagreement':errors},errors)
+                for result in results[-len(region_rows):]:
+                    result['panel_axis2_index']=index
+                continue
             if m in 'CD':
                 names=['Original','Initial','Entropy','Selected','Enhanced','Second pass','Final']
                 z=save_panels(a.out/'panels'/(r['case_id']+'_'+m+'.png'),dict(zip(names,panels)),
@@ -238,7 +258,16 @@ def compare(a):
             results.append(dict(task=a.task,subject_id=r['subject_id'].casefold(),case_id=r['case_id'],
                                 expert=r['expert'],method=m,seconds=seconds,**metrics,**stats))
     write_csv(a.out/'per_case_metrics.csv',results)
-    summarize(results,a.out,cfg['seed'])
+    if wall:
+        from .wall3d import MEASURES
+        write_csv(a.out/'per_slice.csv',profiles)
+        for region in ('whole','cca','bifurcation'):
+            folder=a.out/region
+            folder.mkdir()
+            summarize([r for r in results if r['region']==region],folder,cfg['seed'],
+                      MEASURES+['seconds','selected_fraction'])
+    else:
+        summarize(results,a.out,cfg['seed'])
     (a.out/'run.json').write_text(json.dumps(dict(task=a.task,manifest=digest,
         checkpoint=hashlib.sha256(a.checkpoint.read_bytes()).hexdigest(),epoch=ck['epoch'],
         config=cfg,device=a.device),indent=2))

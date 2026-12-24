@@ -11,7 +11,9 @@ async function refresh(){
    b.title=s.reasons[b.dataset.step]||"";
    b.disabled=s.busy||!!b.title;
  });
- el("requirements").textContent=(task==="segthy"?"Requires labelled 3D ultrasound volumes and a SegThy manifest. ":"")+[...new Set(Object.values(s.reasons).filter(Boolean))].join(" ");
+ const guide={segthy:"Requires labelled 3D ultrasound volumes and a SegThy manifest. ",
+              wall3d:"Requires matched inner and outer masks and a verified CCA/bifurcation split. "};
+ el("requirements").textContent=(guide[task]||"")+[...new Set(Object.values(s.reasons).filter(Boolean))].join(" ");
  const files=s.files.filter(f=>f.startsWith("runs/"+el("task").value));
  if(JSON.stringify(files)!==known){
    known=JSON.stringify(files);
