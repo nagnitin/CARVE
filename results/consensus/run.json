@@ -1,0 +1,13 @@
+{
+  "control": "00cd0246d6bfccd403c639b77bd4c88bcc1b1c0a6c9b39841957dd77f969c0d1",
+  "checkpoint": "27b7ac870dde74c40c6680df079b0793f3e02a1d62abe201e5873e75f5bb33bf",
+  "archive": "537eeeb1bd50d7f91cce95a85a23ac1acc45e154afea7fedd46091b599c9ca25",
+  "epoch": 1,
+  "validation": 0.8562420875701692,
+  "settings": {
+    "weight": 0.5,
+    "sigma": 12,
+    "scale": 1.0
+  },
+  "mix": 0.35
+}

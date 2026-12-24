@@ -11,6 +11,8 @@ __pycache__/
 !models/subpixel.pt
 !models/geometry.pt
 !models/pyramid.pt
+!models/consensus.pt
+!models/encoder.pt
 *.pth
 runs/
 data/cubs/
