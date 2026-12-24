@@ -1,58 +1,103 @@
-# CARVE | Carotid Ultrasound Segmentation
+# CARVE
 
-How closely do automated carotid contours follow an expert’s tracing, and where do small boundary errors change the measurement? CARVE measures agreement on 2D ultrasound and studies how inner and outer contour errors affect 3D wall volume.
+**Carotid ultrasound segmentation, reader disagreement and vessel-wall measurement**
 
-**Calibrated refinement.** On 432 held-out CUBS scans from 218 participants, the two-stage model improved mean Dice from **0.8390 to 0.8546**. Precision rose from 78.54% to 83.52%, while recall fell from 91.66% to 88.84%. See the [paired comparison](results/interfaces.md), [refinement weights](models/interfaces.pt) and [training commands](results/interfaces.md#reproduce).
+Take one column of a carotid ultrasound image. Suppose an expert marks the far wall from row 200 through 207 and a model marks rows 201 through 208. Both strips are eight pixels thick. They overlap in seven pixels, so Dice is **0.875**, even though the thickness error is **zero**.
 
-**First full-cohort model.** The image-only model improved mean Dice from 0.3338 to 0.8390. It remains available for images without verified calibration. See the [full comparison](results/full.md), [trained checkpoint](models/farwall.pt) and [reproduction commands](results/full.md#reproduce).
+Now keep the inner edge fixed and move only the outer edge by one pixel. Dice rises to **0.941**, but the model overestimates thickness by **12.5%**. Which prediction would you prefer if you were tracking a change in the artery over time?
 
-**First real-data pilot.** We trained on 64 left-side CUBS scans, selected a checkpoint on 12 validation subjects and evaluated it on 24 held-out subjects. With zero-based coordinates, mean Dice was **0.3531** for the baseline and **0.3533** after selective refinement. The paired interval included zero. The [study results](results/README.md) include the alternate coordinate convention and a separate comparison of five published methods with expert tracings.
+That question motivates CARVE. We compare automated contours with expert tracings, measure how readers disagree and study how boundary errors affect thickness and volume. The main experiment uses longitudinal **2D B-mode ultrasound** from the Carotid Ultrasound Boundary Study (CUBS). A separate 3D pipeline measures wall volume when paired inner and outer contours are available.
 
-**3D wall volume.** CARVE can now train on paired inner and outer masks or [evaluate existing 3D predictions](WALL_VOLUME.md). The analysis reports errors along the artery, in the common carotid and at the bifurcation. We verified this workflow on simulated volumes. Real 3D validation remains open.
+**Latest result.** On 432 test scans from 218 participants, the multi-observer model achieved **85.55% mean Dice**, compared with **85.46%** for the previous model. A high-resolution control trained only on A1 scored **85.56%**. The extra observers let us estimate disagreement, but they showed no clear Dice advantage. All three scores remain below 90%. [See the paired results](results/observers.md) · [Run a prediction](#run-the-project) · [Reproduce training](results/observers.md#reproduce-the-experiment)
 
-## Why overlap alone can be misleading
+## Follow one scan through CARVE
 
-We simulated a straight tube with a 3 mm inner radius and a 4 mm outer radius. Increasing the outer radius by **0.25 mm** over the first 10 of 40 slices gave **98.4% outer-region Dice** and a **7.3% overestimate of wall volume**. Moving both boundaries sideways together preserved the volume even though the contours no longer aligned.
+Start with a longitudinal scan and its verified isotropic spacing in millimetres per pixel. The model traces two interfaces along the far wall.
 
-| Change to the synthetic tube | Inner Dice | Outer Dice | Wall volume error |
-| --- | ---: | ---: | ---: |
-| No change | 1.0000 | 1.0000 | 0 mm³ |
-| Outer radius +0.25 mm over 10 slices | 1.0000 | 0.9840 | +32.5 mm³ |
-| Outer radius +0.25 mm over all 40 slices | 1.0000 | 0.9388 | +130 mm³ |
-| Inner radius +0.25 mm over all 40 slices | 0.9093 | 1.0000 | −110 mm³ |
-| Both regions shifted sideways by 0.25 mm | 0.9433 | 0.9586 | 0 mm³ |
+- **LI** is the lumen–intima interface, where the blood-filled lumen meets the wall.
+- **MA** is the media–adventitia interface, the deeper boundary of the intima–media complex.
 
-These values come from counting voxels in known shapes. No model or patient data entered this calculation.
+Scan columns run left to right. Rows increase downward. At column $x$, the predicted vertical thickness is
 
-<details>
-<summary>Reproduce the table after installation</summary>
+$$t(x) = s \left[y_{MA}(x) - y_{LI}(x)\right],$$
 
-Run this Python code from the repository root. The reference wall occupies 445 mm³ on this grid.
+where $s$ is the pixel spacing. The calculation uses continuous coordinates. For overlap scoring we fill the integer rows between the two traces. This distinction matters when a tiny displacement moves a contour across a pixel centre.
 
-```python
-import numpy as np
-from src.cain import classes, evaluate
-
-row, col, z = np.indices((64, 64, 40))
-r2 = (row - 32)**2 + (col - 32)**2
-inner, outer = r2 <= 12**2, r2 <= 16**2
-reference = classes(inner, outer)
-for li, ma in [
-    (inner, outer),
-    (inner, r2 <= (16 + (z < 10))**2),
-    (inner, r2 <= 17**2),
-    (r2 <= 13**2, outer),
-    (np.roll(inner, 1, axis=1), np.roll(outer, 1, axis=1)),
-]:
-    result = evaluate(classes(li, ma), reference, (0.25, 0.25, 0.5))
-    print(result["lib"]["dice"], result["mab"]["dice"], result["vwv_error_mm3"])
+```mermaid
+flowchart TD
+  A["B-mode image"] --> B["Residual U-Net · wall probability"]
+  B --> C["Estimate the far-wall centre"]
+  A --> D["Sample calibrated intensity profiles"]
+  C --> D
+  S["Pixel spacing"] --> D
+  D --> E["Two 1D networks · initial LI and MA"]
+  E --> F["Sample both interfaces at every native column"]
+  A --> F
+  S --> F
+  F --> G["Shared encoder · reader-specific offsets"]
+  G --> H["Ordered LI and MA · mask and thickness"]
+  G --> I["Predicted reader disagreement in mm"]
 ```
 
-</details>
+### 1. Where is the far wall?
+
+The [locator](src/farwall.py) processes a 256 × 320 image. It keeps the full width, excludes the top quarter and rearranges each 4 × 4 neighbourhood into feature channels. A vertical coordinate supplies depth information. The encoder and decoder combine context across the image with local features. The refinement pipeline averages logits from the image and its horizontal reflection before locating the wall.
+
+### 2. Where do the two interfaces lie?
+
+The [calibrated model](src/interfaces.py) samples 49 intensity values at 0.075 mm intervals around the predicted centre at 320 positions. One network reads intensity and wall probability. The other reads intensity and its vertical derivative. Each predicts a centre and a positive thickness. The two estimates are averaged, the thickness is scaled by 1.04 and the results are mapped back to the native raster. [Read the two-stage study](results/interfaces.md).
+
+### 3. Can we correct a subpixel error?
+
+The [multi-observer stage](src/observers.py) goes back to the original scan. At **every native column**, it samples 49 values around each predicted interface at **0.0375 mm** intervals. Interpolation gives the model a finer sampling grid. The acquired ultrasound resolution stays unchanged.
+
+The resulting 102 channels contain 98 intensity samples, local thickness, depth, spacing and an image-width indicator. A stride-two 1D convolution feeds five residual blocks with dilations 1, 2, 4, 8 and 2. The output layer restores two neighbouring columns per encoded position. Four heads predict a centre correction and a log thickness adjustment for each tracing session. Positive thickness preserves the LI–MA order. Two additional outputs estimate reader disagreement, one per interface.
+
+## Why learn from several tracings?
+
+A weak echo can make a boundary ambiguous. Two readers may choose different positions, and the same reader can change their mind on a second pass. CARVE keeps those distinctions in the training data.
+
+| Reference | Eligible training scans | Role |
+| --- | ---: | --- |
+| Manual-A1 | 1,408 | Primary target and fixed evaluation reference |
+| Manual-A1′ | 1,406 | Repeat session by A1 |
+| Manual-A2 | 1,401 | Additional observer |
+| Manual-A3 | 502 | Additional observer where available |
+
+Each head learns only from columns spanned by that session’s valid traces. For the disagreement target we average the available A1 sessions first, then compute the mean absolute distance between distinct reader pairs at each interface. A column needs at least two readers for this target. The reader-specific heads can still learn from a single tracing.
+
+During training, high disagreement reduces the weight of the boundary loss. A separate regression loss teaches the network to predict disagreement from the scan. Inference uses the A1 head and requires no manual labels. [Training objectives and ablations](results/observers.md)
+
+## How to read a prediction
+
+The prediction command writes two files in a new directory.
+
+| Output | Interpretation |
+| --- | --- |
+| `mask.png` | Native-size binary image. White pixels form the predicted far-wall strip. |
+| `interfaces.csv` | One row per image column with coordinates, vertical thickness and predicted disagreement. |
+
+In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at the top left. Compare `thickness_mm` with `li_disagreement_mm` and `ma_disagreement_mm`. A narrow wall with a large predicted disagreement deserves a closer look at the original echo.
+
+**Interpretation limits.** The disagreement outputs estimate variation between tracings. They are not confidence intervals or probabilities of error. The estimates tend to understate disagreement, especially in the highest predicted quartile. The model returns a strip across the full width, but evaluation covers only Manual-A1’s annotated columns. Predictions outside that span are unverified. CARVE is research software and has no clinical validation.
+
+## What improved, and what stayed difficult?
+
+| Model | Mean test Dice | Question |
+| --- | ---: | --- |
+| [Pilot residual U-Net](results/README.md) | 33.38% | Can local patches identify the thin far-wall strip? |
+| [Full-cohort locator](results/full.md) | 83.90% | Does full-width context reduce false positives? |
+| [Calibrated interface model](results/interfaces.md) | 85.46% | Does sampling the original scan improve boundary placement? |
+| [High-resolution A1-only control](models/observer_control.pt) | 85.56% | What changes with the same architecture and only A1 supervision? |
+| [Multi-observer refinement](results/observers.md) | **85.55%** | Does finer sampling with several readers improve agreement with A1? |
+
+These scores use the same 432 held-out scans. The pilot originally reported 35.31% on a 24-scan subset. The table uses its later evaluation on the full test group. Each participant receives equal weight after averaging eligible sides.
+
+The biggest change came from eliminating excess predicted area. The pilot labelled 5.27 times the expert area. The latest model labels 1.08 times that area. The remaining errors matter because a wall only a few pixels thick is sensitive to small changes in either contour.
 
 ## Run the project
 
-**1. Install the dependencies.** Use Python 3.12. A CPU is enough for the synthetic tests.
+Use Python 3.12. The published models run on CPU. From the repository root, install the pinned dependencies in a virtual environment.
 
 ```bash
 git clone https://github.com/nagnitin/CARVE.git
@@ -60,121 +105,53 @@ cd CARVE
 python -m venv .venv
 ```
 
-Activate the environment with `.venv\Scripts\activate.bat` in Windows Command Prompt, `.\.venv\Scripts\Activate.ps1` in PowerShell or `source .venv/bin/activate` on Linux and macOS.
+Activate with `.\.venv\Scripts\Activate.ps1` in PowerShell, `.venv\Scripts\activate.bat` in Windows Command Prompt or `source .venv/bin/activate` on Linux and macOS.
 
 ```bash
 python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
-**2. Try the four-class experiment.** This check creates temporary scans and contours, trains for one epoch and checks all 12 combinations of three regions and four methods.
+### Predict on a calibrated scan
+
+Use a longitudinal CUBS-style grayscale or RGB scan. Replace the example spacing with the value verified for that image. Keep the original pixel grid and make sure the far wall lies below the upper quarter of the image.
 
 ```bash
-cd dual_wall
-python smoke.py
-cd ..
+python scripts/predict_observers.py scan.tiff --spacing 0.083333 --out runs/example
 ```
 
-**3. Predict a far-wall mask.** Replace `scan.tiff` with a longitudinal CUBS-style ultrasound image. The [trained model](models/farwall.pt) needs no manual trace at inference. The command writes a native-size binary PNG with predicted wall pixels in white. It assumes the far wall lies below the top quarter of the image. Inspect the result before using it for research.
+The command loads [farwall.pt](models/farwall.pt), [interfaces.pt](models/interfaces.pt) and [observers.pt](models/observers.pt) in order. It checks the upstream checkpoint hashes before prediction. Choose a fresh output folder for each run.
+
+### Compare models on your own scan
 
 ```bash
-python scripts/predict_farwall.py scan.tiff --checkpoint models/farwall.pt --out runs/prediction.png
+python scripts/predict_interfaces.py scan.tiff --spacing 0.083333 --out runs/previous.png
+python scripts/predict_farwall.py scan.tiff --checkpoint models/farwall.pt --out runs/locator.png
 ```
 
-For a calibrated scan, use the two-stage model below. Replace the example `0.083333` with that scan’s verified isotropic spacing in **mm per pixel**. The command loads both checkpoints from `models/`. It needs no reference mask.
+Only the locator can run without verified spacing. A mask in pixel coordinates alone cannot establish thickness in millimetres.
 
-```bash
-python scripts/predict_interfaces.py scan.tiff --spacing 0.083333 --out runs/refined.png
-```
-
-**4. Open the viewer.** The research console runs the separate baseline experiments. Use the command above for the optimized model. Run the following from the repository root and open [localhost](http://127.0.0.1:8765). The console starts without a dataset. For far-wall measurements, keep calibrated training images and matching `.txt` contours under `data/` and prepare `data/cubs_split.csv`. With Node.js installed, run `node tests/reference.test.js` to check the viewer’s reference logic.
+### Inspect research data and run the baselines
 
 ```bash
 python app.py
+node tests/reference.test.js
 ```
 
-The viewer displays the manual far-wall measurement alongside image-based estimates. Use it to inspect traces. Its flags have no clinical validation.
+Open the [local console](http://127.0.0.1:8765) after starting the server. Run the optional Node.js check in a second terminal. The viewer needs a prepared CUBS training split for scan previews. It supports the [baseline experiments](BASELINES.md) and reviewed dual-wall workflow. Use the Python commands above for the released refinement models.
 
-## What we measure
+## From a 2D strip to a 3D measurement
 
-| Experiment | Expert reference | What the model predicts |
-| --- | --- | --- |
-| CUBS · 2D | Far-wall lumen–intima and media–adventitia contours, or a verified wall mask | The strip between the two interfaces |
-| [Dual-wall CUBS](dual_wall/README.md) · 2D | Four reviewed contours | Upper wall, lumen, lower wall and background |
-| SegThy · 3D | Verified common carotid labels in an ultrasound volume | One binary carotid region |
-| [Wall volume · 3D](WALL_VOLUME.md) | Calibrated lumen and outer vessel interiors | Background, wall and lumen on the same grid |
+A 2D far-wall trace covers one part of the vessel. To measure vessel-wall volume we need the filled lumen and outer vessel interiors on a common calibrated 3D grid. For nested regions,
 
-We report each experiment separately. A 2D strip measures only part of the wall. A single 3D mask cannot distinguish the wall from the lumen.
+$$V_{wall} = (N_{outer}-N_{lumen})\,s_x s_y s_z.$$
 
-## How the baseline comparison works
+The [3D workflow](WALL_VOLUME.md) reports signed volume error, disagreement volume and slice-level contributions for the common carotid artery and bifurcation. It can train a three-class model or compare independent predictions. The [synthetic tube experiment](BASELINES.md#why-overlap-alone-can-be-misleading) shows how a high overlap score can hide a large volume error. Validation on real paired 3D contours remains open.
 
-Each method starts from the same checkpoint. The model never sees the expert mask during inference.
+## Data, methods and further reading
 
-| Method | First prediction | Refinement |
-| --- | --- | --- |
-| A | Residual U-Net | None |
-| B | Residual U-Net | Gaussian smoothing of class probabilities |
-| C | A | Selective boundary refinement (CGBPE) |
-| D | B | CGBPE with smoothing on both passes |
+- [CUBS v1 on Mendeley Data](https://doi.org/10.17632/fpv535fss7.1) contains the scans, calibration factors and manual and computerized tracings. See [Meiburger et al., 2021](https://doi.org/10.1016/j.ultrasmedbio.2021.03.022) for the multicentre study.
+- [Zhou et al., 2020](https://doi.org/10.1109/TMI.2020.2975231) motivates the 3D volume question. CARVE uses a different architecture and has not replicated their CAIN study.
+- [Dataset notes](DATASET_NOTES.md) · [Dual-wall review protocol](dual_wall/README.md) · [Technical history](TECHNICAL_REPORT.md) · [Tests](tests/) · [MIT license](LICENSE)
 
-[CGBPE](src/refinement.py) uses prediction entropy to find uncertain pixels or voxels near a boundary. It estimates local noise and contrast, filters the selected part of the image and runs the same network again. Only predictions inside the selected region can change. Compare **C with A** and **D with B** to isolate the effect of the second pass.
-
-## Train and evaluate
-
-See [calibrated refinement](results/interfaces.md#reproduce) and the [first full CUBS study](results/full.md#reproduce) for the trained models and matched comparisons. The instructions below reproduce the original residual U-Net experiments.
-
-**1. Prepare the scans.** Follow the [dataset notes](DATASET_NOTES.md) to verify subject IDs, annotation sources, coordinates, label values and spatial calibration. Keep scans, reviews, contours and generated files local. The [CSV templates](data/templates/) contain headers only.
-
-```powershell
-python scripts/inventory.py data/cubs --out data/cubs_inventory.csv
-python scripts/inventory.py data/segthy --out data/segthy_inventory.csv
-Copy-Item data/templates/cubs_manifest_template.csv data/cubs_manifest.csv
-Copy-Item data/templates/segthy_manifest_template.csv data/segthy_manifest.csv
-```
-
-Run only the commands for the dataset you have. Fill in one row per scan before creating the split. Use the same subject ID for both sides and all visits.
-
-**2. Check the split and overlays.** The PowerShell example uses CUBS. Set `$task = "segthy"` for the 3D experiment.
-
-```powershell
-$task = "cubs"
-$split = "data/${task}_split.csv"
-python scripts/make_splits.py --manifest "data/${task}_manifest.csv" --out $split --seed 42
-python scripts/inspect_dataset.py --task $task --manifest $split --out "runs/${task}_checks"
-```
-
-Review `checks.csv` and the overlays. For SegThy, also inspect the complete volume and label alignment in a multiplanar viewer. Resolve failures and freeze the subject split before training.
-
-**3. Train the baseline.** The checkpoint with the highest mean validation Dice across subjects becomes `best.pt`. Append `--resume` to continue from `last.pt` with identical settings. Use a fresh directory for each new experiment.
-
-```powershell
-python train.py --task $task --manifest $split --out "runs/$task" --config configs/experiment.yaml
-```
-
-**4. Evaluate once on the held-out subjects.** Finalize settings on development data first.
-
-```powershell
-python compare.py --task $task --manifest $split --checkpoint "runs/$task/best.pt" --out "runs/${task}_comparison"
-```
-
-For dual-wall training, follow the [review protocol](dual_wall/README.md) from the cloned `dual_wall` directory. Proposals use existing annotations and are for training review only. Validation and test traces require independent readers. The checkpoint signature includes approved contour contents. Restart older dual-wall runs with a fresh output directory.
-
-## Read the results
-
-| Output | What to look for |
-| --- | --- |
-| `per_case_metrics.csv` | Dice, IoU, surface Dice, mean symmetric surface distance, 95th-percentile Hausdorff distance and runtime for each scan and method |
-| `subjects.csv` | Average across scans for each subject |
-| `summary.csv` | Subject means, defined and paired counts, differences from A and bootstrap intervals when available |
-| `panels/` | Initial prediction, uncertainty, selected region and final prediction for C and D |
-| `run.json` | Checkpoint and input hashes, epoch, device and configuration |
-
-Check the distance unit before comparing results. Uncalibrated images use pixels. Calibrated scans use millimetres. A SegThy panel shows one slice, while the metrics cover the full volume.
-
-## From contours to vessel-wall volume
-
-[Zhou et al. (IEEE Transactions on Medical Imaging, 2020)](https://doi.org/10.1109/TMI.2020.2975231) combined a 3D Voxel-FCN with continuous max-flow refinement. CARVE uses a different model and refinement method.
-
-The [regional evaluator](src/wall3d.py) subtracts the expert wall voxel count from the predicted count and multiplies by voxel volume. It also records the volume of disagreement, which catches errors that cancel in a signed sum. The [3D guide](WALL_VOLUME.md) explains the input masks, anatomical split and per-slice output.
-
-[Technical report](TECHNICAL_REPORT.md) · [Experiment settings](configs/experiment.yaml) · [Tests](tests/) · [MIT license](LICENSE)
+Keep scans, individual contours, review records and participant-level predictions local. The repository contains code, model weights and aggregate research outputs.

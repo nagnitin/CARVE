@@ -16,7 +16,7 @@ from src.io import read_array
 from src.preprocess import normalize_image
 
 
-def predict(image,spacing,base,bundle):
+def locate_edges(image,spacing,base,bundle):
     if image.ndim==3 and image.shape[-1]==3:
         image=image @ [.299,.587,.114]
     if image.ndim!=2:
@@ -27,6 +27,11 @@ def predict(image,spacing,base,bundle):
     features,anchor=profiles(image,prob,spacing)
     offsets=combine(bundle,torch.from_numpy(features[None]))[0]
     edges=boundaries(offsets,anchor,spacing,image.shape[1])
+    return image,edges
+
+
+def predict(image,spacing,base,bundle):
+    image,edges=locate_edges(image,spacing,base,bundle)
     return rasterize(edges,image.shape[0])
 
 

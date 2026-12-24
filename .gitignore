@@ -5,6 +5,8 @@ __pycache__/
 *.pt
 !models/farwall.pt
 !models/interfaces.pt
+!models/observers.pt
+!models/observer_control.pt
 *.pth
 runs/
 data/cubs/
