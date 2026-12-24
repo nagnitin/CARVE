@@ -1,0 +1,1010 @@
+[
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8456011948966223
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8420498160305893
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8452673432008263
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8433066357806891
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8396450796632653
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8432171588788475
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8457812220673396
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8427129423286828
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8451548817558322
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8440808141221405
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8417349984502429
+  },
+  {
+    "mode": "direct",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8435806604150216
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8456905912888317
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8419803802374292
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8453161144486764
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8432153945986446
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8395290281226107
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8433545747183363
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8458310654222838
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8428094519729044
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8452082377539936
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8441677363103975
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8417115869678814
+  },
+  {
+    "mode": "direct",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8435793983527229
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8449804932974762
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8411896616224894
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8448350762123806
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8425044918924417
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8387119161676272
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8430121351963719
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8451196536802809
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8422074958017954
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8447937511963836
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8436738566730432
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8410250167981314
+  },
+  {
+    "mode": "direct",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8428395729381973
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8454038569300212
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8422060525311067
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8449225814322544
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8431526258865298
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8395964531057917
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8430894817689414
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8455571937461424
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8429421335114214
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8450667633331049
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8440965878389981
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8418180702118783
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8434923645944649
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8453491186988015
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.842003881702491
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8450233974332297
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8430886960110299
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8396063373093234
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8430705025423946
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8455327997218577
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8428141328307204
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8451546417617715
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8440152072083279
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8416802049040072
+  },
+  {
+    "mode": "mirror",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8434239544544371
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8447469730237009
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.841148594365344
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8445895393996338
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8423037408823517
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8388334637514805
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8426507765527145
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8449602779198088
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8420782232220873
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.844493608570444
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8434986089639078
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.840956312829639
+  },
+  {
+    "mode": "mirror",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8427136503148133
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8467474016694683
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8436187448514542
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8461476508921766
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8448157514266816
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.841456300872275
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8440147262003391
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8467891628010074
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8440492072345143
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8460982978614565
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8449837962792931
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8429963584347937
+  },
+  {
+    "mode": "phase",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8441556767131448
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8465211585732604
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8433533478768646
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8460195449722823
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8445801251471998
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.841311054182093
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8439552675833748
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.846675420962182
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8438574315570999
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8459992825107583
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8448324225427397
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8428244138683565
+  },
+  {
+    "mode": "phase",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8440946836301167
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8458006817789002
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.842396727185825
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8454456591735634
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8438421104136934
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8402365777263211
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8433327480220932
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8458922955265846
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8428761069237308
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8453370293028998
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8440190698845281
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8418844827080495
+  },
+  {
+    "mode": "phase",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.843311995515765
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8467940634485546
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8435468647645302
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8461298418447633
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8447260121620564
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8413441369963217
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8440100261000403
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.846774106696138
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8440590109723339
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8461928726690455
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8450187554608566
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8429955836707382
+  },
+  {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8442899441798971
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8466406433641502
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.843304646526026
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8459644896095598
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8445522913125345
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8411878191610305
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.8439160633941644
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.8466750705175359
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8438461451738792
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8460489698232954
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8448610959415275
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8428714621476072
+  },
+  {
+    "mode": "dense",
+    "sigma": 0.65,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8441585934024679
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0,
+    "dice": 0.8458279860628855
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": -0.25,
+    "dice": 0.8423314312320432
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.0,
+    "bias": 0.25,
+    "dice": 0.8453971788189945
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0,
+    "dice": 0.8437590336296725
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": -0.25,
+    "dice": 0.8401531871773854
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 0.96,
+    "bias": 0.25,
+    "dice": 0.843332173603856
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0,
+    "dice": 0.845882991451305
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": -0.25,
+    "dice": 0.8428617496587871
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.04,
+    "bias": 0.25,
+    "dice": 0.8453939848986439
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0,
+    "dice": 0.8441187979271945
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": -0.25,
+    "dice": 0.8419694755214232
+  },
+  {
+    "mode": "dense",
+    "sigma": 1.3,
+    "thickness": 1.08,
+    "bias": 0.25,
+    "dice": 0.8434544185770597
+  }
+]

@@ -1,0 +1,13 @@
+{
+  "control": "e49bc181449d57de047e9b119d4c4b1e703eeec3b3fbe50ed721c4680edcaf85",
+  "transformer": "565d7ce4c5312e4d7b2b873237605c90eba461844efa18de5b12b5ae72d0d966",
+  "archive": "537eeeb1bd50d7f91cce95a85a23ac1acc45e154afea7fedd46091b599c9ca25",
+  "epoch": 24,
+  "decoder": {
+    "mode": "dense",
+    "sigma": 0,
+    "thickness": 1.0,
+    "bias": 0
+  },
+  "validation": 0.8467940634485546
+}

@@ -8,7 +8,9 @@ Now keep the inner edge fixed and move only the outer edge by one pixel. Dice ri
 
 That question motivates CARVE. We compare automated contours with expert tracings, measure how readers disagree and study how boundary errors affect thickness and volume. The main experiment uses longitudinal **2D B-mode ultrasound** from the Carotid Ultrasound Boundary Study (CUBS). A separate 3D pipeline measures wall volume when paired inner and outer contours are available.
 
-**Latest result.** On 432 test scans from 218 participants, the multi-observer model achieved **85.55% mean Dice**, compared with **85.46%** for the previous model. A high-resolution control trained only on A1 scored **85.56%**. The extra observers let us estimate disagreement, but they showed no clear Dice advantage. All three scores remain below 90%. [See the paired results](results/observers.md) · [Run a prediction](#run-the-project) · [Reproduce training](results/observers.md#reproduce-the-experiment)
+**Can a single network trace both boundaries directly?** We trained a column transformer from scratch and compared it with our strongest A1 model on 432 test scans from 218 participants. The transformer scored **84.87% mean Dice**. The high-resolution A1 control still leads at **85.56%**. The multi-observer model scores **85.55%** and also estimates reader disagreement. The 90% target remains open.
+
+[Transformer experiment](results/columns.md) · [Reader study](results/observers.md) · [Run a prediction](#run-the-project)
 
 ## Follow one scan through CARVE
 
@@ -88,12 +90,19 @@ In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at
 | [Pilot residual U-Net](results/README.md) | 33.38% | Can local patches identify the thin far-wall strip? |
 | [Full-cohort locator](results/full.md) | 83.90% | Does full-width context reduce false positives? |
 | [Calibrated interface model](results/interfaces.md) | 85.46% | Does sampling the original scan improve boundary placement? |
-| [High-resolution A1-only control](models/observer_control.pt) | 85.56% | What changes with the same architecture and only A1 supervision? |
-| [Multi-observer refinement](results/observers.md) | **85.55%** | Does finer sampling with several readers improve agreement with A1? |
+| [High-resolution A1-only control](models/observer_control.pt) | **85.56%** | What changes with the same architecture and only A1 supervision? |
+| [Multi-observer refinement](results/observers.md) | 85.55% | Does finer sampling with several readers improve agreement with A1? |
+| [Column transformer](results/columns.md) | 84.87% | Can a single network infer both boundaries from pixels alone? |
 
 These scores use the same 432 held-out scans. The pilot originally reported 35.31% on a 24-scan subset. The table uses its later evaluation on the full test group. Each participant receives equal weight after averaging eligible sides.
 
-The biggest change came from eliminating excess predicted area. The pilot labelled 5.27 times the expert area. The latest model labels 1.08 times that area. The remaining errors matter because a wall only a few pixels thick is sensitive to small changes in either contour.
+The pilot labelled 5.27 times the expert area. The A1 control reduced that ratio to 1.08. The transformer brought it closer to 1.00 at 1.06, yet Dice fell. A model can predict the right amount of tissue and still miss its position.
+
+### A second approach to locating the wall
+
+The [column transformer](src/columns.py) divides a scan into 64 vertical strips. In each strip, 44 possible depths compete to explain the wall. Each candidate predicts a centre and a positive half-thickness. Two self-attention layers use evidence from across the scan to adjust those estimates. The final curves are the centre minus and plus the half-thickness.
+
+This model needs one checkpoint and works in pixel coordinates. It has no separate locator, calibrated profile sampler or reader-disagreement head. [Training and evaluation](results/columns.md) cover the loss, validation choices and paired comparison.
 
 ## Run the project
 
@@ -127,9 +136,10 @@ The command loads [farwall.pt](models/farwall.pt), [interfaces.pt](models/interf
 ```bash
 python scripts/predict_interfaces.py scan.tiff --spacing 0.083333 --out runs/previous.png
 python scripts/predict_farwall.py scan.tiff --checkpoint models/farwall.pt --out runs/locator.png
+python scripts/predict_columns.py scan.tiff --out runs/columns_example
 ```
 
-Only the locator can run without verified spacing. A mask in pixel coordinates alone cannot establish thickness in millimetres.
+The locator and transformer can run without verified spacing. The transformer writes a native-size binary mask (`wall.png`) and continuous pixel coordinates (`edges.csv`). Physical thickness measurements require verified spacing.
 
 ### Inspect research data and run the baselines
 
