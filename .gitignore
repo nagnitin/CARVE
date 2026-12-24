@@ -10,6 +10,7 @@ __pycache__/
 !models/columns.pt
 !models/subpixel.pt
 !models/geometry.pt
+!models/pyramid.pt
 *.pth
 runs/
 data/cubs/

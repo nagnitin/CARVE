@@ -12,6 +12,7 @@ import torch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from src.farwall import FarWall, objective, decode
+from src.pyramid import Pyramid
 
 
 def signature(cache):
@@ -96,12 +97,15 @@ def train(args):
         raise ValueError('Missing partition')
     digest=signature(args.cache)
     images,masks=[torch.from_numpy(np.load(args.cache/(name+'.npy'))).to(device) for name in ('image','mask')]
-    model=FarWall().to(device,memory_format=torch.channels_last)
+    pyramid=getattr(args,'pyramid',False)
+    model=(Pyramid() if pyramid else FarWall()).to(device,memory_format=torch.channels_last)
     opt=torch.optim.AdamW(model.parameters(),lr=.002,weight_decay=.001)
     schedule=torch.optim.lr_scheduler.CosineAnnealingLR(opt,args.epochs,eta_min=.0001)
     best=-1.
     start=0
     config=dict(digest=digest,batch=args.batch,epochs=args.epochs,origin=meta['origin'])
+    if pyramid:
+        config.update(architecture='pyramid',archive=meta['archive'])
     if subset is not None:
         config['pilot_digest']=hashlib.sha256(args.pilot_split.read_bytes()).hexdigest()
     if args.resume:
@@ -155,5 +159,6 @@ if __name__=='__main__':
     p.add_argument('--epochs',type=int,default=20)
     p.add_argument('--threads',type=int,default=6)
     p.add_argument('--resume',action='store_true')
+    p.add_argument('--pyramid',action='store_true',help='Train the full-frame feature pyramid')
     p.add_argument('--pilot-split',type=Path,help='Restrict training and validation to the pilot cases')
     train(p.parse_args())

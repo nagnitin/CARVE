@@ -1,0 +1,161 @@
+{
+  "control": 0.8556831548048168,
+  "global_only": 0.8561142612039119,
+  "selected": {
+    "threshold": 2,
+    "blend": 0.75,
+    "dice": 0.8561332016628107
+  },
+  "trials": [
+    {
+      "threshold": 12,
+      "blend": 0.0,
+      "dice": 0.8559687334317795
+    },
+    {
+      "threshold": 12,
+      "blend": 0.15,
+      "dice": 0.8559911218068221
+    },
+    {
+      "threshold": 12,
+      "blend": 0.3,
+      "dice": 0.8559883739852427
+    },
+    {
+      "threshold": 12,
+      "blend": 0.5,
+      "dice": 0.8560408166200751
+    },
+    {
+      "threshold": 12,
+      "blend": 0.75,
+      "dice": 0.8561264985930147
+    },
+    {
+      "threshold": 8,
+      "blend": 0.0,
+      "dice": 0.855967672672312
+    },
+    {
+      "threshold": 8,
+      "blend": 0.15,
+      "dice": 0.8559913435171838
+    },
+    {
+      "threshold": 8,
+      "blend": 0.3,
+      "dice": 0.8559883001735564
+    },
+    {
+      "threshold": 8,
+      "blend": 0.5,
+      "dice": 0.8560396937747736
+    },
+    {
+      "threshold": 8,
+      "blend": 0.75,
+      "dice": 0.8561252034317137
+    },
+    {
+      "threshold": 6,
+      "blend": 0.0,
+      "dice": 0.8559425229641477
+    },
+    {
+      "threshold": 6,
+      "blend": 0.15,
+      "dice": 0.8559708555027162
+    },
+    {
+      "threshold": 6,
+      "blend": 0.3,
+      "dice": 0.8559666025849982
+    },
+    {
+      "threshold": 6,
+      "blend": 0.5,
+      "dice": 0.8560260403936993
+    },
+    {
+      "threshold": 6,
+      "blend": 0.75,
+      "dice": 0.8561189179243651
+    },
+    {
+      "threshold": 4,
+      "blend": 0.0,
+      "dice": 0.8559360034476469
+    },
+    {
+      "threshold": 4,
+      "blend": 0.15,
+      "dice": 0.8559639084286981
+    },
+    {
+      "threshold": 4,
+      "blend": 0.3,
+      "dice": 0.8559624112728492
+    },
+    {
+      "threshold": 4,
+      "blend": 0.5,
+      "dice": 0.8560241979956696
+    },
+    {
+      "threshold": 4,
+      "blend": 0.75,
+      "dice": 0.8561183424520652
+    },
+    {
+      "threshold": 3,
+      "blend": 0.0,
+      "dice": 0.8559772511064028
+    },
+    {
+      "threshold": 3,
+      "blend": 0.15,
+      "dice": 0.8559958228220061
+    },
+    {
+      "threshold": 3,
+      "blend": 0.3,
+      "dice": 0.8559956949809027
+    },
+    {
+      "threshold": 3,
+      "blend": 0.5,
+      "dice": 0.8560437757772087
+    },
+    {
+      "threshold": 3,
+      "blend": 0.75,
+      "dice": 0.8561256553147322
+    },
+    {
+      "threshold": 2,
+      "blend": 0.0,
+      "dice": 0.8560244453855723
+    },
+    {
+      "threshold": 2,
+      "blend": 0.15,
+      "dice": 0.8560384986288603
+    },
+    {
+      "threshold": 2,
+      "blend": 0.3,
+      "dice": 0.8560261197990066
+    },
+    {
+      "threshold": 2,
+      "blend": 0.5,
+      "dice": 0.8560627241274239
+    },
+    {
+      "threshold": 2,
+      "blend": 0.75,
+      "dice": 0.8561332016628107
+    }
+  ]
+}

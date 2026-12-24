@@ -8,9 +8,9 @@ Now keep the inner edge fixed and move only the outer edge by one pixel. Dice ri
 
 That question motivates CARVE. We compare automated contours with expert tracings, measure how readers disagree and study how boundary errors affect thickness and volume. The main experiment uses longitudinal **2D B-mode ultrasound** from the Carotid Ultrasound Boundary Study (CUBS). A separate 3D pipeline measures wall volume when paired inner and outer contours are available.
 
-**Where does CARVE lose overlap?** On the lowest-scoring tenth of the test scans, the model misplaced the wall centre by 2.07 pixels on average, compared with 0.91 elsewhere. We fine-tuned the network to penalize centre and thickness errors separately. Mean Dice moved from **85.67% to 85.71%** across 432 scans from 218 participants. The paired confidence interval includes zero and thickness error rose slightly. The original subpixel model remains the default. The 90% target remains open.
+**What happens when the locator follows the wrong echo?** A local refiner can miss the wall completely. A new feature pyramid searches the full frame and traces a continuous path across it. On the geometry model's worst scan, recovery raised Dice from 43.85% to 85.89%. Across all 432 test scans from 218 participants, the gain was smaller, from **85.71% to 85.86%**. The 90% mean target remains open.
 
-[Error analysis and reader agreement](results/geometry.md) · [Subpixel experiment](results/subpixel.md) · [Run a prediction](#run-the-project)
+[Global recovery](results/recovery.md) · [Error analysis and reader agreement](results/geometry.md) · [Run a prediction](#run-the-project)
 
 ## Follow one scan through CARVE
 
@@ -104,7 +104,8 @@ In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at
 | [Multi-observer refinement](results/observers.md) | 85.55% | Does finer sampling with several readers improve agreement with A1? |
 | [Column transformer](results/columns.md) | 84.87% | Can a single network infer both boundaries from pixels alone? |
 | [Native coarse-to-fine refinement](results/subpixel.md) | 85.67% | Does resampling around a learned correction improve both boundaries? |
-| [Geometry fine-tuning](results/geometry.md) | **85.71%** | What happens if we penalize centre and relative thickness errors separately? |
+| [Geometry fine-tuning](results/geometry.md) | 85.71% | What happens if we penalize centre and relative thickness errors separately? |
+| [Feature pyramid and recovery](results/recovery.md) | **85.86%** | Can a full-width path restore missed wall segments? |
 
 These scores use the same 432 held-out scans. The pilot originally reported 35.31% on a 24-scan subset. The table uses its later evaluation on the full test group. Each participant receives equal weight after averaging eligible sides.
 
@@ -142,6 +143,14 @@ python -m unittest discover -s tests -v
 ### Predict on a calibrated scan
 
 Use a longitudinal CUBS-style grayscale or RGB scan. Replace the example spacing with the value verified for that image. Keep the original pixel grid and make sure the far wall lies below the upper quarter of the image.
+
+For [global recovery](results/recovery.md), run the following command. It loads the original locator, the [feature pyramid](models/pyramid.pt), the interface models and the geometry checkpoint. The output directory contains `mask.png` and `interfaces.csv`. The `trigger` column flags local disagreement before smoothing. It does not measure confidence in the entire scan.
+
+```bash
+python scripts/predict_recovery.py scan.tiff --spacing 0.083333 --out runs/recovery_example
+```
+
+For the original subpixel pipeline, use the following command.
 
 ```bash
 python scripts/predict_subpixel.py scan.tiff --spacing 0.083333 --out runs/subpixel_example

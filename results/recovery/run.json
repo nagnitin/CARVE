@@ -1,0 +1,17 @@
+{
+  "archive": "537eeeb1bd50d7f91cce95a85a23ac1acc45e154afea7fedd46091b599c9ca25",
+  "pyramid": "00cd0246d6bfccd403c639b77bd4c88bcc1b1c0a6c9b39841957dd77f969c0d1",
+  "upstream": {
+    "farwall.pt": "16076e13257f2489123be2503da755f6c867307e099cd8747a0471b349f2a8a2",
+    "interfaces.pt": "969b621ad355442fec8279b8d0c82fe52ab11337c5b9dbc90725558553d1a81c",
+    "geometry.pt": "84d709582a4a9f06afb23d9f8051e860a7960b0377b2b121385c98d232793442"
+  },
+  "recovery": {
+    "threshold": 2,
+    "blend": 0.75
+  },
+  "epoch": 15,
+  "validation": 0.8561332016628107,
+  "scans_triggered": 432,
+  "scans_triggered_in_span": 23
+}

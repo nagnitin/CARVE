@@ -1,0 +1,16 @@
+{"epoch": 1, "loss": 1.2592202425003052, "score": 0.6221171021461487, "mode": "band", "cut": 0.7, "raw_half": 0.5134279727935791, "seconds": 8.09, "device": "cpu"}
+{"epoch": 2, "loss": 0.8470563292503357, "score": 0.7738953828811646, "mode": "band", "cut": 0.7, "raw_half": 0.7263424396514893, "seconds": 7.97, "device": "cpu"}
+{"epoch": 3, "loss": 0.6566306352615356, "score": 0.8058120608329773, "mode": "band", "cut": 0.7, "raw_half": 0.7646086812019348, "seconds": 7.64, "device": "cpu"}
+{"epoch": 4, "loss": 0.6114933490753174, "score": 0.8178721070289612, "mode": "band", "cut": 0.7, "raw_half": 0.7886724472045898, "seconds": 7.84, "device": "cpu"}
+{"epoch": 5, "loss": 0.6012346744537354, "score": 0.817679762840271, "mode": "raw", "cut": 0.7, "raw_half": 0.7887806296348572, "seconds": 8.08, "device": "cpu"}
+{"epoch": 6, "loss": 0.58934086561203, "score": 0.8154009580612183, "mode": "band", "cut": 0.7, "raw_half": 0.7852245569229126, "seconds": 8.14, "device": "cpu"}
+{"epoch": 7, "loss": 0.5872979760169983, "score": 0.8279699683189392, "mode": "raw", "cut": 0.7, "raw_half": 0.8069095015525818, "seconds": 8.42, "device": "cpu"}
+{"epoch": 8, "loss": 0.5818890333175659, "score": 0.8226718306541443, "mode": "raw", "cut": 0.7, "raw_half": 0.794896125793457, "seconds": 8.11, "device": "cpu"}
+{"epoch": 9, "loss": 0.5809777975082397, "score": 0.8098872900009155, "mode": "raw", "cut": 0.7, "raw_half": 0.7761603593826294, "seconds": 8.09, "device": "cpu"}
+{"epoch": 10, "loss": 0.5780450701713562, "score": 0.8216695189476013, "mode": "raw", "cut": 0.7, "raw_half": 0.7953430414199829, "seconds": 24.89, "device": "cpu"}
+{"epoch": 11, "loss": 0.5746501088142395, "score": 0.8170374631881714, "mode": "raw", "cut": 0.7, "raw_half": 0.7923930287361145, "seconds": 12.5, "device": "cpu"}
+{"epoch": 12, "loss": 0.5723934769630432, "score": 0.8265501856803894, "mode": "raw", "cut": 0.7, "raw_half": 0.8057649731636047, "seconds": 8.2, "device": "cpu"}
+{"epoch": 13, "loss": 0.57198566198349, "score": 0.8241139054298401, "mode": "raw", "cut": 0.7, "raw_half": 0.799739420413971, "seconds": 8.91, "device": "cpu"}
+{"epoch": 14, "loss": 0.5694426894187927, "score": 0.8258845806121826, "mode": "raw", "cut": 0.7, "raw_half": 0.8020849823951721, "seconds": 9.02, "device": "cpu"}
+{"epoch": 15, "loss": 0.569225549697876, "score": 0.8292332887649536, "mode": "raw", "cut": 0.7, "raw_half": 0.8067595958709717, "seconds": 8.51, "device": "cpu"}
+{"epoch": 16, "loss": 0.5675466060638428, "score": 0.8228121399879456, "mode": "raw", "cut": 0.7, "raw_half": 0.7984580993652344, "seconds": 8.17, "device": "cpu"}
