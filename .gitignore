@@ -3,6 +3,7 @@ __pycache__/
 *.py[cod]
 *.zip
 *.pt
+!models/farwall.pt
 *.pth
 runs/
 data/cubs/

@@ -1,5 +1,7 @@
 # How much do carotid contour errors change a measurement?
 
+See the [full-cohort comparison](full.md) for the optimized far-wall model. This page records the initial pilot and the published CUBS methods.
+
 We used [CUBS v1](https://doi.org/10.17632/fpv535fss7.1) for two separate comparisons. The first measures how closely CARVE segments a 2D far-wall strip. The second measures how published boundary estimates change the average thickness of that strip. Neither experiment supplies the paired 3D contours needed for vessel-wall volume.
 
 ## CARVE on 24 held-out subjects

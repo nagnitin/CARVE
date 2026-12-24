@@ -1,6 +1,8 @@
 # CARVE | Carotid Ultrasound Segmentation
 
-How closely do automated carotid contours follow an expert’s tracing, and where do small boundary errors change the measurement? CARVE compares a **residual U-Net** with three ways of refining its predictions. We measure overlap and boundary distance on the same held-out subjects for each method.
+How closely do automated carotid contours follow an expert’s tracing, and where do small boundary errors change the measurement? CARVE measures agreement on 2D ultrasound and studies how inner and outer contour errors affect 3D wall volume.
+
+**Full CUBS results.** Mean Dice improved from **0.3338 to 0.8390** on the same 432 held-out scans from 218 subjects. The pilot predicted more than five times the annotated area. The optimized model reduced this to 1.20 times and increased precision from 20.6% to 78.5%. Recall fell from 97.1% to 91.7%. See the [full comparison](results/full.md), [trained checkpoint](models/farwall.pt) and [reproduction commands](results/full.md#reproduce).
 
 **First real-data pilot.** We trained on 64 left-side CUBS scans, selected a checkpoint on 12 validation subjects and evaluated it on 24 held-out subjects. With zero-based coordinates, mean Dice was **0.3531** for the baseline and **0.3533** after selective refinement. The paired interval included zero. The [study results](results/README.md) include the alternate coordinate convention and a separate comparison of five published methods with expert tracings.
 
@@ -71,7 +73,13 @@ python smoke.py
 cd ..
 ```
 
-**3. Open the viewer.** Run the following from the repository root and open [localhost](http://127.0.0.1:8765). The console starts without a dataset. For far-wall measurements, keep calibrated training images and matching `.txt` contours under `data/` and prepare `data/cubs_split.csv`. With Node.js installed, run `node tests/reference.test.js` to check the viewer’s reference logic.
+**3. Predict a far-wall mask.** Replace `scan.tiff` with a longitudinal CUBS-style ultrasound image. The [trained model](models/farwall.pt) needs no manual trace at inference. The command writes a native-size binary PNG with predicted wall pixels in white. It assumes the far wall lies below the top quarter of the image. Inspect the result before using it for research.
+
+```bash
+python scripts/predict_farwall.py scan.tiff --checkpoint models/farwall.pt --out runs/prediction.png
+```
+
+**4. Open the viewer.** The research console runs the separate baseline experiments. Use the command above for the optimized model. Run the following from the repository root and open [localhost](http://127.0.0.1:8765). The console starts without a dataset. For far-wall measurements, keep calibrated training images and matching `.txt` contours under `data/` and prepare `data/cubs_split.csv`. With Node.js installed, run `node tests/reference.test.js` to check the viewer’s reference logic.
 
 ```bash
 python app.py
@@ -90,7 +98,7 @@ The viewer displays the manual far-wall measurement alongside image-based estima
 
 We report each experiment separately. A 2D strip measures only part of the wall. A single 3D mask cannot distinguish the wall from the lumen.
 
-## How the comparison works
+## How the baseline comparison works
 
 Each method starts from the same checkpoint. The model never sees the expert mask during inference.
 
@@ -104,6 +112,8 @@ Each method starts from the same checkpoint. The model never sees the expert mas
 [CGBPE](src/refinement.py) uses prediction entropy to find uncertain pixels or voxels near a boundary. It estimates local noise and contrast, filters the selected part of the image and runs the same network again. Only predictions inside the selected region can change. Compare **C with A** and **D with B** to isolate the effect of the second pass.
 
 ## Train and evaluate
+
+The [full CUBS study](results/full.md#reproduce) gives the commands for the new model and the matched comparison. The instructions below reproduce the original residual U-Net experiments.
 
 **1. Prepare the scans.** Follow the [dataset notes](DATASET_NOTES.md) to verify subject IDs, annotation sources, coordinates, label values and spatial calibration. Keep scans, reviews, contours and generated files local. The [CSV templates](data/templates/) contain headers only.
 
