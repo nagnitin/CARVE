@@ -19,8 +19,7 @@ from src.interfaces import boundaries, rasterize
 from src.engine import write_csv
 
 
-def aggregate(pairs):
-    metrics=('dice','iou','precision','recall','area_ratio')
+def aggregate(pairs, metrics=('dice','iou','precision','recall','area_ratio')):
     grouped={}
     for pair in pairs:
         grouped.setdefault(pair['subject'],[]).append(

@@ -1,0 +1,13 @@
+{
+  "archive": "537eeeb1bd50d7f91cce95a85a23ac1acc45e154afea7fedd46091b599c9ca25",
+  "interfaces": "969b621ad355442fec8279b8d0c82fe52ab11337c5b9dbc90725558553d1a81c",
+  "previous": "e49bc181449d57de047e9b119d4c4b1e703eeec3b3fbe50ed721c4680edcaf85",
+  "epoch": 13,
+  "settings": {
+    "weight": 0.75,
+    "sigma": 12,
+    "scale": 1.02
+  },
+  "validation": 0.8556101322174072,
+  "refined": "6e26e53baa4e4fc88bfe839c2420dfaa99e4ccd040775ada8295c0b1e1124844"
+}

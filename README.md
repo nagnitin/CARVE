@@ -8,9 +8,9 @@ Now keep the inner edge fixed and move only the outer edge by one pixel. Dice ri
 
 That question motivates CARVE. We compare automated contours with expert tracings, measure how readers disagree and study how boundary errors affect thickness and volume. The main experiment uses longitudinal **2D B-mode ultrasound** from the Carotid Ultrasound Boundary Study (CUBS). A separate 3D pipeline measures wall volume when paired inner and outer contours are available.
 
-**Can a single network trace both boundaries directly?** We trained a column transformer from scratch and compared it with our strongest A1 model on 432 test scans from 218 participants. The transformer scored **84.87% mean Dice**. The high-resolution A1 control still leads at **85.56%**. The multi-observer model scores **85.55%** and also estimates reader disagreement. The 90% target remains open.
+**Can we place the boundaries more accurately than one pixel at a time?** We trained a coarse-to-fine network that samples the original scan around each predicted boundary. On 432 test scans from 218 participants, it achieved **85.67% mean Dice**, up from **85.56%** for the previous A1 control. Mean absolute thickness error fell from 0.1505 to 0.1484 mm. The 90% target remains open.
 
-[Transformer experiment](results/columns.md) · [Reader study](results/observers.md) · [Run a prediction](#run-the-project)
+[Subpixel experiment](results/subpixel.md) · [Reader study](results/observers.md) · [Run a prediction](#run-the-project)
 
 ## Follow one scan through CARVE
 
@@ -39,7 +39,15 @@ flowchart TD
   F --> G["Shared encoder · reader-specific offsets"]
   G --> H["Ordered LI and MA · mask and thickness"]
   G --> I["Predicted reader disagreement in mm"]
+  E --> J["Original rows around LI and MA"]
+  A --> J
+  J --> K["Coarse correction at every column"]
+  K --> L["Resample at half-pixel intervals"]
+  J --> L
+  L --> M["Fine correction · ordered LI and MA"]
 ```
+
+The last stage has two alternatives. Use [subpixel refinement](results/subpixel.md) for the highest measured A1 Dice. Use [multi-observer refinement](results/observers.md) when you also need an estimate of reader disagreement.
 
 ### 1. Where is the far wall?
 
@@ -49,7 +57,9 @@ The [locator](src/farwall.py) processes a 256 × 320 image. It keeps the full wi
 
 The [calibrated model](src/interfaces.py) samples 49 intensity values at 0.075 mm intervals around the predicted centre at 320 positions. One network reads intensity and wall probability. The other reads intensity and its vertical derivative. Each predicts a centre and a positive thickness. The two estimates are averaged, the thickness is scaled by 1.04 and the results are mapped back to the native raster. [Read the two-stage study](results/interfaces.md).
 
-### 3. Can we correct a subpixel error?
+### 3. How do we refine each interface?
+
+For the best A1 overlap, the [coarse-to-fine stage](#what-happens-between-pixel-rows) reads the original pixel rows twice, updating the sampling location after the first pass. For disagreement estimates, the following branch learns separate corrections for each tracing session.
 
 The [multi-observer stage](src/observers.py) goes back to the original scan. At **every native column**, it samples 49 values around each predicted interface at **0.0375 mm** intervals. Interpolation gives the model a finer sampling grid. The acquired ultrasound resolution stays unchanged.
 
@@ -72,14 +82,14 @@ During training, high disagreement reduces the weight of the boundary loss. A se
 
 ## How to read a prediction
 
-The prediction command writes two files in a new directory.
+Both calibrated refinement commands write two files in a new directory.
 
 | Output | Interpretation |
 | --- | --- |
 | `mask.png` | Native-size binary image. White pixels form the predicted far-wall strip. |
-| `interfaces.csv` | One row per image column with coordinates, vertical thickness and predicted disagreement. |
+| `interfaces.csv` | One row per image column with coordinates and vertical thickness. The multi-observer model adds predicted disagreement. |
 
-In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at the top left. Compare `thickness_mm` with `li_disagreement_mm` and `ma_disagreement_mm`. A narrow wall with a large predicted disagreement deserves a closer look at the original echo.
+In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at the top left. For the multi-observer output, compare `thickness_mm` with `li_disagreement_mm` and `ma_disagreement_mm`. A narrow wall with a large predicted disagreement deserves a closer look at the original echo.
 
 **Interpretation limits.** The disagreement outputs estimate variation between tracings. They are not confidence intervals or probabilities of error. The estimates tend to understate disagreement, especially in the highest predicted quartile. The model returns a strip across the full width, but evaluation covers only Manual-A1’s annotated columns. Predictions outside that span are unverified. CARVE is research software and has no clinical validation.
 
@@ -90,13 +100,20 @@ In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at
 | [Pilot residual U-Net](results/README.md) | 33.38% | Can local patches identify the thin far-wall strip? |
 | [Full-cohort locator](results/full.md) | 83.90% | Does full-width context reduce false positives? |
 | [Calibrated interface model](results/interfaces.md) | 85.46% | Does sampling the original scan improve boundary placement? |
-| [High-resolution A1-only control](models/observer_control.pt) | **85.56%** | What changes with the same architecture and only A1 supervision? |
+| [High-resolution A1-only control](models/observer_control.pt) | 85.56% | What changes with the same architecture and only A1 supervision? |
 | [Multi-observer refinement](results/observers.md) | 85.55% | Does finer sampling with several readers improve agreement with A1? |
 | [Column transformer](results/columns.md) | 84.87% | Can a single network infer both boundaries from pixels alone? |
+| [Native coarse-to-fine refinement](results/subpixel.md) | **85.67%** | Does resampling around a learned correction improve both boundaries? |
 
 These scores use the same 432 held-out scans. The pilot originally reported 35.31% on a 24-scan subset. The table uses its later evaluation on the full test group. Each participant receives equal weight after averaging eligible sides.
 
 The pilot labelled 5.27 times the expert area. The A1 control reduced that ratio to 1.08. The transformer brought it closer to 1.00 at 1.06, yet Dice fell. A model can predict the right amount of tissue and still miss its position.
+
+### What happens between pixel rows?
+
+The [subpixel network](src/subpixel.py) retains 33 original rows around each initial boundary at every column. The first stage looks up to 12 pixels above and below the prediction. The second samples a smaller window around the updated location at half-pixel intervals. It uses intensity values and their differences to adjust the centre and thickness continuously.
+
+On validation, the coarse stage reached 85.49% Dice and the fine stage raised it to 85.56% with the same smoothing settings. On test, the final model improved Dice for 134 participants and reduced it for 84. Precision increased and recall decreased slightly. [See the paired comparison](results/subpixel.md).
 
 ### A second approach to locating the wall
 
@@ -126,10 +143,16 @@ python -m unittest discover -s tests -v
 Use a longitudinal CUBS-style grayscale or RGB scan. Replace the example spacing with the value verified for that image. Keep the original pixel grid and make sure the far wall lies below the upper quarter of the image.
 
 ```bash
-python scripts/predict_observers.py scan.tiff --spacing 0.083333 --out runs/example
+python scripts/predict_subpixel.py scan.tiff --spacing 0.083333 --out runs/subpixel_example
 ```
 
-The command loads [farwall.pt](models/farwall.pt), [interfaces.pt](models/interfaces.pt) and [observers.pt](models/observers.pt) in order. It checks the upstream checkpoint hashes before prediction. Choose a fresh output folder for each run.
+This writes a native-size `mask.png` and `interfaces.csv` with continuous LI and MA coordinates and vertical thickness in millimetres. The command checks the hashes of [farwall.pt](models/farwall.pt) and [interfaces.pt](models/interfaces.pt) before applying [subpixel.pt](models/subpixel.pt). Choose a fresh folder for each run.
+
+For reader disagreement estimates, use the [multi-observer checkpoint](models/observers.pt) through its own command.
+
+```bash
+python scripts/predict_observers.py scan.tiff --spacing 0.083333 --out runs/example
+```
 
 ### Compare models on your own scan
 

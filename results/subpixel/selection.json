@@ -1,0 +1,785 @@
+{
+  "best": {
+    "settings": {
+      "weight": 0.75,
+      "sigma": 12,
+      "scale": 1.02
+    },
+    "dice": 0.8556101322174072
+  },
+  "matched": {
+    "no_correction": 0.8543039560317993,
+    "coarse": 0.8548803925514221,
+    "full": 0.8556101322174072
+  },
+  "trials": [
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 0,
+        "scale": 0.98
+      },
+      "dice": 0.8525223135948181
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 0,
+        "scale": 1.0
+      },
+      "dice": 0.8537938594818115
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 0,
+        "scale": 1.02
+      },
+      "dice": 0.8544820547103882
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 0,
+        "scale": 1.04
+      },
+      "dice": 0.8547567129135132
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 4,
+        "scale": 0.98
+      },
+      "dice": 0.8527989387512207
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 4,
+        "scale": 1.0
+      },
+      "dice": 0.8540158867835999
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 4,
+        "scale": 1.02
+      },
+      "dice": 0.8547143936157227
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 4,
+        "scale": 1.04
+      },
+      "dice": 0.8549812436103821
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 8,
+        "scale": 0.98
+      },
+      "dice": 0.8531495928764343
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 8,
+        "scale": 1.0
+      },
+      "dice": 0.85438472032547
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 8,
+        "scale": 1.02
+      },
+      "dice": 0.8550258874893188
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 8,
+        "scale": 1.04
+      },
+      "dice": 0.855247437953949
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 12,
+        "scale": 0.98
+      },
+      "dice": 0.8534895777702332
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 12,
+        "scale": 1.0
+      },
+      "dice": 0.8545488119125366
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 12,
+        "scale": 1.02
+      },
+      "dice": 0.8551672101020813
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 12,
+        "scale": 1.04
+      },
+      "dice": 0.8554662466049194
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 16,
+        "scale": 0.98
+      },
+      "dice": 0.8533679246902466
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 16,
+        "scale": 1.0
+      },
+      "dice": 0.8545409440994263
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 16,
+        "scale": 1.02
+      },
+      "dice": 0.8552051186561584
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 16,
+        "scale": 1.04
+      },
+      "dice": 0.8553239107131958
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 24,
+        "scale": 0.98
+      },
+      "dice": 0.8519847989082336
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 24,
+        "scale": 1.0
+      },
+      "dice": 0.8530934453010559
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 24,
+        "scale": 1.02
+      },
+      "dice": 0.853866696357727
+    },
+    {
+      "settings": {
+        "weight": 1.0,
+        "sigma": 24,
+        "scale": 1.04
+      },
+      "dice": 0.8538344502449036
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 0,
+        "scale": 0.98
+      },
+      "dice": 0.8537468314170837
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 0,
+        "scale": 1.0
+      },
+      "dice": 0.8546798825263977
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 0,
+        "scale": 1.02
+      },
+      "dice": 0.8550847768783569
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 0,
+        "scale": 1.04
+      },
+      "dice": 0.8549399375915527
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 4,
+        "scale": 0.98
+      },
+      "dice": 0.8539868593215942
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 4,
+        "scale": 1.0
+      },
+      "dice": 0.8548420071601868
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 4,
+        "scale": 1.02
+      },
+      "dice": 0.8552497029304504
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 4,
+        "scale": 1.04
+      },
+      "dice": 0.855100691318512
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 8,
+        "scale": 0.98
+      },
+      "dice": 0.8542490005493164
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 8,
+        "scale": 1.0
+      },
+      "dice": 0.8550513982772827
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 8,
+        "scale": 1.02
+      },
+      "dice": 0.8554947972297668
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 8,
+        "scale": 1.04
+      },
+      "dice": 0.8552848696708679
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 12,
+        "scale": 0.98
+      },
+      "dice": 0.8544148802757263
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 12,
+        "scale": 1.0
+      },
+      "dice": 0.8552768230438232
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 12,
+        "scale": 1.02
+      },
+      "dice": 0.8556101322174072
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 12,
+        "scale": 1.04
+      },
+      "dice": 0.855445146560669
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 16,
+        "scale": 0.98
+      },
+      "dice": 0.8543583154678345
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 16,
+        "scale": 1.0
+      },
+      "dice": 0.8551860451698303
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 16,
+        "scale": 1.02
+      },
+      "dice": 0.8555045127868652
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 16,
+        "scale": 1.04
+      },
+      "dice": 0.8552764654159546
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 24,
+        "scale": 0.98
+      },
+      "dice": 0.8528637886047363
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 24,
+        "scale": 1.0
+      },
+      "dice": 0.8537805676460266
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 24,
+        "scale": 1.02
+      },
+      "dice": 0.8540714979171753
+    },
+    {
+      "settings": {
+        "weight": 0.75,
+        "sigma": 24,
+        "scale": 1.04
+      },
+      "dice": 0.8537955284118652
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 0,
+        "scale": 0.98
+      },
+      "dice": 0.8545213937759399
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 0,
+        "scale": 1.0
+      },
+      "dice": 0.8550317883491516
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 0,
+        "scale": 1.02
+      },
+      "dice": 0.855131208896637
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 0,
+        "scale": 1.04
+      },
+      "dice": 0.8545553088188171
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 4,
+        "scale": 0.98
+      },
+      "dice": 0.8546215891838074
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 4,
+        "scale": 1.0
+      },
+      "dice": 0.8550888895988464
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 4,
+        "scale": 1.02
+      },
+      "dice": 0.8552008271217346
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 4,
+        "scale": 1.04
+      },
+      "dice": 0.854703962802887
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 8,
+        "scale": 0.98
+      },
+      "dice": 0.8547825813293457
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 8,
+        "scale": 1.0
+      },
+      "dice": 0.8553857803344727
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 8,
+        "scale": 1.02
+      },
+      "dice": 0.8553919792175293
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 8,
+        "scale": 1.04
+      },
+      "dice": 0.8549173474311829
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 12,
+        "scale": 0.98
+      },
+      "dice": 0.8548767566680908
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 12,
+        "scale": 1.0
+      },
+      "dice": 0.8554099798202515
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 12,
+        "scale": 1.02
+      },
+      "dice": 0.8554884195327759
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 12,
+        "scale": 1.04
+      },
+      "dice": 0.8550075888633728
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 16,
+        "scale": 0.98
+      },
+      "dice": 0.8549293279647827
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 16,
+        "scale": 1.0
+      },
+      "dice": 0.8553655743598938
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 16,
+        "scale": 1.02
+      },
+      "dice": 0.8553833961486816
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 16,
+        "scale": 1.04
+      },
+      "dice": 0.8548645973205566
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 24,
+        "scale": 0.98
+      },
+      "dice": 0.8534621000289917
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 24,
+        "scale": 1.0
+      },
+      "dice": 0.8540347218513489
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 24,
+        "scale": 1.02
+      },
+      "dice": 0.8539784550666809
+    },
+    {
+      "settings": {
+        "weight": 0.5,
+        "sigma": 24,
+        "scale": 1.04
+      },
+      "dice": 0.8533557057380676
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 0,
+        "scale": 0.98
+      },
+      "dice": 0.8547013401985168
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 0,
+        "scale": 1.0
+      },
+      "dice": 0.8549737334251404
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 0,
+        "scale": 1.02
+      },
+      "dice": 0.8546845316886902
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 0,
+        "scale": 1.04
+      },
+      "dice": 0.8540109395980835
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 4,
+        "scale": 0.98
+      },
+      "dice": 0.8548490405082703
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 4,
+        "scale": 1.0
+      },
+      "dice": 0.8550159335136414
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 4,
+        "scale": 1.02
+      },
+      "dice": 0.8548142313957214
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 4,
+        "scale": 1.04
+      },
+      "dice": 0.8541489839553833
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 8,
+        "scale": 0.98
+      },
+      "dice": 0.8549478650093079
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 8,
+        "scale": 1.0
+      },
+      "dice": 0.855163037776947
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 8,
+        "scale": 1.02
+      },
+      "dice": 0.8549594283103943
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 8,
+        "scale": 1.04
+      },
+      "dice": 0.8542815446853638
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 12,
+        "scale": 0.98
+      },
+      "dice": 0.8550413846969604
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 12,
+        "scale": 1.0
+      },
+      "dice": 0.8552981615066528
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 12,
+        "scale": 1.02
+      },
+      "dice": 0.8550470471382141
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 12,
+        "scale": 1.04
+      },
+      "dice": 0.8543093800544739
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 16,
+        "scale": 0.98
+      },
+      "dice": 0.8550065755844116
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 16,
+        "scale": 1.0
+      },
+      "dice": 0.8552605509757996
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 16,
+        "scale": 1.02
+      },
+      "dice": 0.8549385070800781
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 16,
+        "scale": 1.04
+      },
+      "dice": 0.8542165756225586
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 24,
+        "scale": 0.98
+      },
+      "dice": 0.8536620140075684
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 24,
+        "scale": 1.0
+      },
+      "dice": 0.8538241982460022
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 24,
+        "scale": 1.02
+      },
+      "dice": 0.853437066078186
+    },
+    {
+      "settings": {
+        "weight": 0.25,
+        "sigma": 24,
+        "scale": 1.04
+      },
+      "dice": 0.8525577783584595
+    }
+  ]
+}

@@ -8,6 +8,7 @@ __pycache__/
 !models/observers.pt
 !models/observer_control.pt
 !models/columns.pt
+!models/subpixel.pt
 *.pth
 runs/
 data/cubs/
