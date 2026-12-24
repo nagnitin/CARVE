@@ -17,11 +17,11 @@ from src.observers import refine
 from src.subpixel import load_model, native_strip, offsets
 
 
-def predict(image, spacing, models):
+def predict(image, spacing, models, checkpoint=None):
     base = models / "farwall.pt"
     middle = models / "interfaces.pt"
     bundle = torch.load(middle, map_location="cpu", weights_only=True)
-    ck = torch.load(models / "subpixel.pt", map_location="cpu", weights_only=True)
+    ck = torch.load(checkpoint or models / "subpixel.pt", map_location="cpu", weights_only=True)
     if digest(base) != bundle["locator"] or digest(middle) != ck["baseline"]:
         raise ValueError("Incompatible upstream checkpoint")
     image, edges = locate_edges(image, spacing, locator(base), bundle)
@@ -41,10 +41,11 @@ if __name__ == "__main__":
     p.add_argument("image", type=Path)
     p.add_argument("--spacing", required=True, type=float, help="Verified isotropic mm per pixel")
     p.add_argument("--models", type=Path, default=Path("models"))
+    p.add_argument("--checkpoint", type=Path)
     p.add_argument("--out", type=Path, required=True)
     args = p.parse_args()
     torch.set_num_threads(4)
-    mask, bounds = predict(read_array(args.image), args.spacing, args.models)
+    mask, bounds = predict(read_array(args.image), args.spacing, args.models, args.checkpoint)
     args.out.mkdir(parents=True, exist_ok=False)
     Image.fromarray(mask.astype("uint8") * 255).save(args.out / "mask.png")
     columns = np.column_stack(

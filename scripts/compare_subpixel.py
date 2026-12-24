@@ -32,14 +32,14 @@ def a1(z, prefix, w):
     return np.stack(curves)
 
 
-def distribution(pairs):
+def distribution(pairs, names=("control", "subpixel")):
     """Describe the target at the same participant level as mean Dice."""
     grouped = {}
     for row in pairs:
         grouped.setdefault(row["subject"], []).append([row["previous_dice"], row["refined_dice"]])
     scores = np.stack([np.mean(sides, axis=0) for sides in grouped.values()])
     report = []
-    for name, values in zip(("control", "subpixel"), scores.T, strict=True):
+    for name, values in zip(names, scores.T, strict=True):
         report.append(
             {
                 "model": name,
@@ -69,8 +69,10 @@ def compare(args):
         raise ValueError("Unmatched initial curves")
     results = {}
     run = {"archive": meta["archive"], "interfaces": meta["baseline_sha256"]}
+    native = args.native_control
+    control_source = args.cache / "strips.npy" if native else args.observers / "inputs.npy"
     for name, path, source in [
-        ("previous", args.control, args.observers / "inputs.npy"),
+        ("previous", args.control, control_source),
         ("refined", args.checkpoint, args.cache / "strips.npy"),
     ]:
         ck = torch.load(path, map_location="cpu", weights_only=True)
@@ -82,10 +84,12 @@ def compare(args):
         ):
             raise ValueError("Expected matched A1 checkpoints")
         x = torch.from_numpy(np.load(source, mmap_mode="r")[ids])
-        if name == "previous":
+        if name == "previous" and not native:
             pred = predict_offsets(load_reader(ck), x)
         else:
             pred = offsets(load_model(ck), x)
+            if name == "refined" and native and ck.get("geometry_from") != run["previous"]:
+                raise ValueError("Control does not match fine-tuning source")
             run.update(epoch=ck["epoch"], settings=ck["settings"], validation=ck["validation"])
         results[name] = pred, ck["settings"]
         run[name] = digest(path)
@@ -123,7 +127,8 @@ def compare(args):
     args.out.mkdir(parents=True, exist_ok=False)
     write_csv(args.out / "per_scan.csv", pairs)
     write_csv(args.out / "summary.csv", summary)
-    write_csv(args.out / "distribution.csv", distribution(pairs))
+    names = ("subpixel", "geometry") if native else ("control", "subpixel")
+    write_csv(args.out / "distribution.csv", distribution(pairs, names))
     (args.out / "run.json").write_text(json.dumps(run, indent=2) + "\n")
     print(summary[0])
 
@@ -132,6 +137,11 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument("archive", type=Path)
     p.add_argument("--control", type=Path, default=Path("models/observer_control.pt"))
+    p.add_argument(
+        "--native-control",
+        action="store_true",
+        help="Compare geometry fine-tuning to its native source",
+    )
     for key in ("cache", "observers", "checkpoint", "out"):
         p.add_argument("--" + key, type=Path, required=True)
     compare(p.parse_args())

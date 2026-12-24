@@ -39,6 +39,17 @@ def select(args):
         settings = {"weight": weight, "sigma": sigma, "scale": scale}
         trials.append({"settings": settings, "dice": score(settings, base, pred, rows, refs)})
     best = max(trials, key=lambda r: r["dice"])
+    if "geometry_from" in ck:
+        # Hold validation-selected smoothing fixed, then decouple shift and width.
+        sigma = best["settings"]["sigma"]
+        for center, weight, scale in product(
+            (0.25, 0.5, 0.75, 1.0), (0.25, 0.5, 0.75, 1.0), (0.98, 1.0, 1.02, 1.04)
+        ):
+            if center == weight:
+                continue
+            settings = {"weight": weight, "center_weight": center, "sigma": sigma, "scale": scale}
+            trials.append({"settings": settings, "dice": score(settings, base, pred, rows, refs)})
+        best = max(trials, key=lambda r: r["dice"])
     ck["settings"] = best["settings"]
     ck["validation"] = best["dice"]
     ablations = {
@@ -47,7 +58,8 @@ def select(args):
     }
     print(best, ablations, flush=True)
     args.out.mkdir(parents=True, exist_ok=False)
-    torch.save(ck, args.out / "subpixel.pt")
+    filename = "geometry.pt" if "geometry_from" in ck else "subpixel.pt"
+    torch.save(ck, args.out / filename)
     (args.out / "selection.json").write_text(
         json.dumps({"best": best, "matched": ablations, "trials": trials}, indent=2) + "\n"
     )

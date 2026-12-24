@@ -8,9 +8,9 @@ Now keep the inner edge fixed and move only the outer edge by one pixel. Dice ri
 
 That question motivates CARVE. We compare automated contours with expert tracings, measure how readers disagree and study how boundary errors affect thickness and volume. The main experiment uses longitudinal **2D B-mode ultrasound** from the Carotid Ultrasound Boundary Study (CUBS). A separate 3D pipeline measures wall volume when paired inner and outer contours are available.
 
-**Can we place the boundaries more accurately than one pixel at a time?** We trained a coarse-to-fine network that samples the original scan around each predicted boundary. On 432 test scans from 218 participants, it achieved **85.67% mean Dice**, up from **85.56%** for the previous A1 control. Mean absolute thickness error fell from 0.1505 to 0.1484 mm. The 90% target remains open.
+**Where does CARVE lose overlap?** On the lowest-scoring tenth of the test scans, the model misplaced the wall centre by 2.07 pixels on average, compared with 0.91 elsewhere. We fine-tuned the network to penalize centre and thickness errors separately. Mean Dice moved from **85.67% to 85.71%** across 432 scans from 218 participants. The paired confidence interval includes zero and thickness error rose slightly. The original subpixel model remains the default. The 90% target remains open.
 
-[Subpixel experiment](results/subpixel.md) · [Reader study](results/observers.md) · [Run a prediction](#run-the-project)
+[Error analysis and reader agreement](results/geometry.md) · [Subpixel experiment](results/subpixel.md) · [Run a prediction](#run-the-project)
 
 ## Follow one scan through CARVE
 
@@ -47,7 +47,7 @@ flowchart TD
   L --> M["Fine correction · ordered LI and MA"]
 ```
 
-The last stage has two alternatives. Use [subpixel refinement](results/subpixel.md) for the highest measured A1 Dice. Use [multi-observer refinement](results/observers.md) when you also need an estimate of reader disagreement.
+The last stage has two alternatives. Use [subpixel refinement](results/subpixel.md) for the default thickness measurements. Use [multi-observer refinement](results/observers.md) when you also need an estimate of reader disagreement.
 
 ### 1. Where is the far wall?
 
@@ -59,7 +59,7 @@ The [calibrated model](src/interfaces.py) samples 49 intensity values at 0.075 m
 
 ### 3. How do we refine each interface?
 
-For the best A1 overlap, the [coarse-to-fine stage](#what-happens-between-pixel-rows) reads the original pixel rows twice, updating the sampling location after the first pass. For disagreement estimates, the following branch learns separate corrections for each tracing session.
+The [coarse-to-fine stage](#what-happens-between-pixel-rows) reads the original pixel rows twice, updating the sampling location after the first pass. For disagreement estimates, the following branch learns separate corrections for each tracing session.
 
 The [multi-observer stage](src/observers.py) goes back to the original scan. At **every native column**, it samples 49 values around each predicted interface at **0.0375 mm** intervals. Interpolation gives the model a finer sampling grid. The acquired ultrasound resolution stays unchanged.
 
@@ -103,7 +103,8 @@ In the CSV, plot `li_y_px` and `ma_y_px` against `x_px` with the image origin at
 | [High-resolution A1-only control](models/observer_control.pt) | 85.56% | What changes with the same architecture and only A1 supervision? |
 | [Multi-observer refinement](results/observers.md) | 85.55% | Does finer sampling with several readers improve agreement with A1? |
 | [Column transformer](results/columns.md) | 84.87% | Can a single network infer both boundaries from pixels alone? |
-| [Native coarse-to-fine refinement](results/subpixel.md) | **85.67%** | Does resampling around a learned correction improve both boundaries? |
+| [Native coarse-to-fine refinement](results/subpixel.md) | 85.67% | Does resampling around a learned correction improve both boundaries? |
+| [Geometry fine-tuning](results/geometry.md) | **85.71%** | What happens if we penalize centre and relative thickness errors separately? |
 
 These scores use the same 432 held-out scans. The pilot originally reported 35.31% on a 24-scan subset. The table uses its later evaluation on the full test group. Each participant receives equal weight after averaging eligible sides.
 
@@ -160,6 +161,7 @@ python scripts/predict_observers.py scan.tiff --spacing 0.083333 --out runs/exam
 python scripts/predict_interfaces.py scan.tiff --spacing 0.083333 --out runs/previous.png
 python scripts/predict_farwall.py scan.tiff --checkpoint models/farwall.pt --out runs/locator.png
 python scripts/predict_columns.py scan.tiff --out runs/columns_example
+python scripts/predict_subpixel.py scan.tiff --spacing 0.083333 --checkpoint models/geometry.pt --out runs/geometry_example
 ```
 
 The locator and transformer can run without verified spacing. The transformer writes a native-size binary mask (`wall.png`) and continuous pixel coordinates (`edges.csv`). Physical thickness measurements require verified spacing.

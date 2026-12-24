@@ -118,11 +118,15 @@ def load_reader(checkpoint):
     return model.eval()
 
 
-def refine(base,pred,spacing,weight,sigma,scale):
+def refine(base,pred,spacing,weight,sigma,scale,center_weight=None):
     """Blend corrections, smooth along the vessel and adjust wall thickness."""
     if not 0<=weight<=1 or scale<=0 or sigma<0 or spacing<=0:
         raise ValueError('Invalid decoder parameters')
     edges=base+weight*pred[:2]/spacing
+    if center_weight is not None:
+        if not 0 <= center_weight <= 1:
+            raise ValueError('Invalid centre weight')
+        edges += (center_weight-weight)*pred[:2].mean(axis=0)/spacing
     if sigma:
         edges=gaussian_filter1d(edges,sigma,axis=-1,mode='nearest')
     center=edges.mean(axis=0)

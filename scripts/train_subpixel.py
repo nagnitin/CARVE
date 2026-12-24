@@ -11,9 +11,10 @@ import torch
 from torch.optim.swa_utils import AveragedModel, get_ema_multi_avg_fn
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+from scripts.cache_profiles import digest
 from scripts.select_observers import score
 from scripts.train_interfaces import indices
-from src.subpixel import DEPTH, SubpixelNet, objective, offsets
+from src.subpixel import DEPTH, SubpixelNet, geometry_loss, objective, offsets
 
 
 def augment(x, y):
@@ -52,8 +53,18 @@ def train(args):
     valrows = [rows[i] for i in va]
     args.out.mkdir(parents=True, exist_ok=False)
     model = SubpixelNet()
+    source = {}
+    if args.geometry_from:
+        previous = torch.load(args.geometry_from, map_location="cpu", weights_only=True)
+        if (
+            previous["archive"] != meta["archive"]
+            or previous["baseline"] != meta["baseline_sha256"]
+        ):
+            raise ValueError("Incompatible initialization")
+        model.load_state_dict(previous["model"])
+        source["geometry_from"] = digest(args.geometry_from)
     ema = AveragedModel(model, multi_avg_fn=get_ema_multi_avg_fn(0.96), use_buffers=True)
-    opt = torch.optim.AdamW(model.parameters(), lr=0.002, weight_decay=0.01)
+    opt = torch.optim.AdamW(model.parameters(), lr=0.00045 if source else 0.002, weight_decay=0.01)
     schedule = torch.optim.lr_scheduler.CosineAnnealingLR(opt, args.epochs, eta_min=0.00006)
     best = -1.0
     for epoch in range(1, args.epochs + 1):
@@ -63,7 +74,10 @@ def train(args):
         for ids in torch.randperm(len(x)).split(16):
             a, b = augment(x[ids], y[ids])
             opt.zero_grad(set_to_none=True)
-            loss = objective(model(a), b, a[:, -2])
+            predictions = model(a)
+            loss = objective(predictions, b, a[:, -2])
+            if source:
+                loss = 0.10 * loss + 5 * geometry_loss(predictions, b, a[:, -2])
             loss.backward()
             torch.nn.utils.clip_grad_norm_(model.parameters(), 3.0, error_if_nonfinite=True)
             opt.step()
@@ -86,6 +100,7 @@ def train(args):
             torch.save(
                 {
                     "model": ema.module.state_dict(),
+                    **source,
                     "epoch": epoch,
                     "epochs": args.epochs,
                     "seed": args.seed,
@@ -102,6 +117,9 @@ if __name__ == "__main__":
     for key in ("cache", "out"):
         p.add_argument("--" + key, type=Path, required=True)
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument(
+        "--geometry-from", type=Path, help="Fine-tune a native checkpoint with geometry supervision"
+    )
     p.add_argument("--epochs", type=int, default=18)
     p.add_argument("--threads", type=int, default=5)
     train(p.parse_args())

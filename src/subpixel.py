@@ -116,6 +116,34 @@ def offsets(model, x, *, include_coarse=False):
     return both if include_coarse else both[1]
 
 
+def geometry_loss(outputs, target, thickness):
+    """Match scan-level overlap and separate centre and log-thickness errors."""
+    valid = torch.isfinite(target).all(1)
+    truth = torch.nan_to_num(target)
+    width = (thickness + truth[:, 1] - truth[:, 0]).clamp_min(0.1)
+    count = valid.sum(1).clamp_min(1)
+
+    def cost(raw):
+        pred = nn.functional.avg_pool1d(raw, 17, 1, 8, count_include_pad=False)
+        estimated = (thickness + pred[:, 1] - pred[:, 0]).clamp_min(0.1)
+        intersection = (
+            thickness
+            + torch.minimum(pred[:, 1], truth[:, 1])
+            - torch.maximum(pred[:, 0], truth[:, 0])
+        ).relu()
+        area = ((estimated + width) * valid).sum(1)
+        dice_loss = 1 - (2 * (intersection * valid).sum(1) + 1e-5) / (area + 1e-5)
+        center = (pred - truth).mean(1) / width.clamp_min(4)
+        ratio = torch.log(estimated / width)
+        penalty = torch.stack([center, 0.5 * ratio], dim=1)
+        robust = nn.functional.smooth_l1_loss(
+            penalty, torch.zeros_like(penalty), beta=0.04, reduction="none"
+        ).sum(1)
+        return (dice_loss + 0.5 * (robust * valid).sum(1) / count).mean()
+
+    return cost(outputs[1]) + 0.25 * cost(outputs[0])
+
+
 def load_model(bundle):
     model = SubpixelNet()
     model.load_state_dict(bundle["model"])
