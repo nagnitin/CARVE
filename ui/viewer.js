@@ -25,6 +25,7 @@ function drawScan(){
  ctx.drawImage(current.photo,0,0);
  if(!el("overlay").checked)return;
  ctx.save();
+ if(current.prediction)ctx.drawImage(current.prediction,0,0);
  for(const [key,color] of [["upper","#ffb24e"],["lower","#4be8ce"]]){
    const points=current[key]?.points;
    if(!points)continue;
@@ -91,6 +92,7 @@ function drawModel(){
 async function loadScan(seed){
  const id=++requestId;
  current=null;
+ el("modelStatus").textContent="";
  el("reading").replaceChildren();
  el("band").textContent=el("reference").textContent="";
  for(const key of ["upper","lower"])el(key).textContent="-";
@@ -105,7 +107,16 @@ async function loadScan(seed){
    photo.src="data:image/png;base64,"+data.image;
    await photo.decode();
    if(id!==requestId)return;
-   current={...data,photo};
+   let prediction;
+   if(data.mask){
+     prediction=new Image();
+     prediction.src="data:image/png;base64,"+data.mask;
+     await prediction.decode();
+     if(id!==requestId)return;
+   }
+   current={...data,photo,prediction};
+   el("modelStatus").textContent=data.modelStatus||"";
+   el("modelStatus").style.color=prediction?"#dfb6ff":"";
    for(const key of ["upper","lower"]){
      const m=data[key];
      el(key).textContent=m?

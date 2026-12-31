@@ -4,3 +4,4 @@ Pillow==11.2.1
 PyYAML==6.0.2
 torch==2.8.0
 nibabel==5.3.2
+torchvision==0.23.0

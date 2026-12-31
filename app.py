@@ -11,6 +11,10 @@ job=None
 log=[]
 
 
+def run_name(task):
+    return "cubs_attention50" if task == "cubs" else task
+
+
 def command(task,step):
     if task=='dual':
         args=['--manifest','dual.csv','--task','cubs']
@@ -26,10 +30,10 @@ def command(task,step):
         raise ValueError(task)
     raw=f'data/{task}_manifest.csv'
     split=f'data/{task}_split.csv'
-    run=f'runs/{task}'
+    run=f'runs/{run_name(task)}'
     args=['--task',task,'--manifest',split]
     commands={'split':['scripts/make_splits.py','--manifest',raw,'--out',split],
-              'inspect':['scripts/inspect_dataset.py',*args,'--out',run+'_checks'],
+              'inspect':['scripts/inspect_dataset.py',*args,'--out',f'runs/{task}_checks'],
               'train':['train.py',*args,'--out',run],
               'resume':['train.py',*args,'--out',run,'--resume'],
               'compare':['compare.py',*args,'--checkpoint',run+'/best.pt','--out',run+'_comparison']}
@@ -37,7 +41,7 @@ def command(task,step):
 
 
 def blocked(task, step):
-    run = ROOT / "runs" / task
+    run = ROOT / "runs" / run_name(task)
     split = ROOT / ("dual_wall/dual.csv" if task=="dual" else f"data/{task}_split.csv")
     if step in ("preview","all","prepare"):
         if not (ROOT/"data/cubs_split.csv").exists():
@@ -54,10 +58,12 @@ def blocked(task, step):
             return f"Missing data/{task}_manifest.csv."
     elif not split.exists():
         return "Prepare reviewed labels first." if task=="dual" else "Create the dataset split first."
+    elif task=="cubs" and step=="train" and run.exists() and any(run.iterdir()):
+        return "Existing attention run preserved. Use Resume to continue."
     elif step in ("resume","compare"):
         name = "last.pt" if step=="resume" else "best.pt"
         if not (run/name).exists():
-            return f"Missing runs/{task}/{name}."
+            return f"Missing runs/{run_name(task)}/{name}."
     return ""
 
 
@@ -97,6 +103,15 @@ class Handler(BaseHTTPRequestHandler):
                 row = cases[params["case"][0]]
                 seed = int(params["seed"][0]) if "seed" in params else None
                 result = viewer.preview(row, seed)
+                checkpoint = ROOT / "runs" / run_name("cubs") / "best.pt"
+                if checkpoint.is_file():
+                    try:
+                        from src.attention_preview import overlay
+                        result.update(overlay(checkpoint, viewer.SPLIT, row))
+                    except Exception as exc:
+                        result["modelStatus"] = f"Attention prediction unavailable: {exc}"
+                else:
+                    result["modelStatus"] = "No trained attention checkpoint. Showing image analysis and expert reference only."
             except (ImportError, KeyError, OSError, ValueError) as exc:
                 result = {"error": str(exc)}
             return self.send(json.dumps(result).encode())

@@ -14,7 +14,7 @@ async function refresh(){
  const guide={segthy:"Requires labelled 3D ultrasound volumes and a SegThy manifest. ",
               wall3d:"Requires matched inner and outer masks and a verified CCA/bifurcation split. "};
  el("requirements").textContent=(guide[task]||"")+[...new Set(Object.values(s.reasons).filter(Boolean))].join(" ");
- const files=s.files.filter(f=>f.startsWith("runs/"+el("task").value));
+ const files=s.files.filter(f=>task==="cubs" ? /^runs\/cubs_(attention50(_comparison)?|checks)\//.test(f) : f.startsWith("runs/"+task));
  if(JSON.stringify(files)!==known){
    known=JSON.stringify(files);
    el("files").replaceChildren(new Option("Select an output",""),...files.map(f=>new Option(f,f)));

@@ -25,13 +25,17 @@ def arguments(training):
     p.add_argument('--out',required=True,type=Path)
     p.add_argument('--device',choices=['cpu','cuda'],default='cuda' if torch.cuda.is_available() else 'cpu')
     if training:
-        p.add_argument('--config',default='configs/experiment.yaml')
+        p.add_argument('--config')
         p.add_argument('--resume',action='store_true')
         for k,t in [('epochs',int),('batch-size',int),('lr',float),('patience',int),('seed',int)]:
             p.add_argument('--'+k,type=t)
     else:
         p.add_argument('--checkpoint',required=True,type=Path)
-    return p.parse_args()
+    args = p.parse_args()
+    if training and args.config is None:
+        args.config = ('configs/attention_resnet50.yaml' if args.task == 'cubs'
+                       else 'configs/experiment.yaml')
+    return args
 
 
 def setup(a):
@@ -79,9 +83,22 @@ def save(state,path):
     tmp.replace(path)
 
 
+def build_model(cfg, dim, wall=False):
+    architecture = cfg.get("architecture", "unet")
+    if architecture == "unet":
+        return UNet(dim, cfg["base"], out_ch=3 if wall else 2)
+    if architecture == "attention_resnet50_plus" and dim == 2:
+        from .attention_plus import AttentionResNet50PlusPlus
+        return AttentionResNet50PlusPlus()
+    raise ValueError("Unsupported architecture for this task")
+
+
 def train(a):
     rows,digest=setup(a)
+    split_sha256 = hashlib.sha256(a.manifest.read_bytes()).hexdigest()
     cfg=yaml.safe_load(Path(a.config).read_text())
+    if a.task not in cfg:
+        raise ValueError('Configuration does not support this task')
     cfg.update(cfg[a.task])
     for k in ('batch_size','lr','epochs','seed','patience'):
         if getattr(a,k,None) is not None:
@@ -92,11 +109,17 @@ def train(a):
     if not a.resume and any(a.out.iterdir()):
         raise ValueError('Choose a fresh run directory or resume')
     torch.manual_seed(cfg['seed'])
-    model=UNet(dim,cfg['base'],out_ch=3 if a.task=='wall3d' else 2).to(a.device)
+    model=build_model(cfg,dim,a.task=='wall3d').to(a.device)
     opt=torch.optim.AdamW(model.parameters(),lr=cfg['lr'],weight_decay=1e-4)
     scheduler=torch.optim.lr_scheduler.ReduceLROnPlateau(opt,mode='max',patience=4)
     from .wall3d import nested_loss
-    loss_fn=nested_loss if a.task=='wall3d' else DiceCELoss()
+    if a.task=='wall3d':
+        loss_fn = nested_loss
+    elif cfg.get("architecture") == "attention_resnet50_plus":
+        from .attention_plus import BoundaryLoss
+        loss_fn = BoundaryLoss()
+    else:
+        loss_fn = DiceCELoss()
     tr=Cases(rows,a.task,'train')
     va=Cases(rows,a.task,'val')
     best,stale,start=-1.,0,0
@@ -153,7 +176,7 @@ def train(a):
         record=dict(epoch=epoch,loss=float(np.mean(losses)),val_subject_dice=score,
                     best=best,stale=stale,lr_next=opt.param_groups[0]['lr'])
         print(record,flush=True)
-        state=dict(**record,task=a.task,model=model.state_dict(),manifest=digest,cfg=cfg)
+        state=dict(**record,task=a.task,split_sha256=split_sha256,model=model.state_dict(),manifest=digest,cfg=cfg)
         if improved:
             save(state,a.out/'best.pt')
         save(dict(**state,optimizer=opt.state_dict(),scheduler=scheduler.state_dict()),a.out/'last.pt')
@@ -212,7 +235,7 @@ def compare(a):
         raise ValueError('Use a fresh comparison directory')
     cfg=ck['cfg']
     wall=a.task=='wall3d'
-    model=UNet(len(cfg['patch']),cfg['base'],out_ch=3 if wall else 2).to(a.device)
+    model=build_model(cfg,len(cfg['patch']),wall).to(a.device)
     model.load_state_dict(ck['model'])
     model.eval()
     results=[]
